@@ -471,6 +471,10 @@ function checks(){const out=[];const t=state.today;
  const up=state.jobs.filter(j=>open(j)&&j.tanggalSelesai>=t);
  up.filter(j=>oddHour(j.jamMulai)||oddHour(j.jamSelesai)).forEach(j=>out.push({j,kind:'hour',bg:'#fcf6e6',dot:'var(--sun-dot)',t:j.pekerjaan,s:'Jam '+j.jamMulai+'–'+j.jamSelesai+', di luar jam kerja. Benar?',btn:'Cek',act:"editJob('"+jsq(j.id)+"')"}));
  up.filter(j=>!(j.personel||[]).length).forEach(j=>out.push({j,kind:'nobody',bg:'#fcf6e6',dot:'var(--sun-dot)',t:j.pekerjaan,s:'Belum ada personel ditugaskan',btn:'Atur',act:"editJob('"+jsq(j.id)+"')"}));
+ up.forEach(j=>(j.konfirmasi||[]).forEach(c=>{
+  if(c.status==='Izin')out.push({j,kind:'izin',bg:'var(--red)',dot:'#c46d6d',t:c.nama.split(' ')[0]+' izin, tidak bertugas',s:j.pekerjaan+' · '+fmtRange(j)+(c.catatan?' · '+c.catatan:''),btn:'Ganti',act:"editJob('"+jsq(j.id)+"')",dark:true});
+  else if(c.status==='Kendala')out.push({j,kind:'kendala',bg:'#fcf6e6',dot:'var(--sun-dot)',t:c.nama.split(' ')[0]+' ada kendala / pertanyaan',s:j.pekerjaan+': '+c.catatan,btn:'Lihat',act:"detail('"+jsq(j.id)+"')"})}));
+ up.filter(j=>j.tanggalMulai<=addDays(t,2)&&j.status==='Terjadwal').forEach(j=>{const p=(j.konfirmasi||[]).filter(c=>!c.status);if(p.length)out.push({j,kind:'pending',bg:'var(--sky)',dot:'#7aa5d6',t:'Belum konfirmasi: '+p.map(c=>c.nama.split(' ')[0]).join(', '),s:j.pekerjaan+' · '+dayLabel(j.tanggalMulai),btn:'Ingatkan',act:"detail('"+jsq(j.id)+"')"})});
  const seen=new Set();up.forEach(a=>up.forEach(b=>{if(a.id>=b.id)return;if(!(a.tanggalMulai<=b.tanggalSelesai&&b.tanggalMulai<=a.tanggalSelesai&&a.jamMulai<b.jamSelesai&&b.jamMulai<a.jamSelesai))return;
   const both=a.personel.filter(n=>b.personel.some(m=>m.toLowerCase()===n.toLowerCase()));if(!both.length||seen.has(a.id+b.id))return;seen.add(a.id+b.id);
   out.push({j:a,kind:'clash',bg:'var(--red)',dot:'#c46d6d',t:both.join(', ')+' bentrok',s:a.id+' dan '+b.id+' di waktu yang sama',btn:'Atur',act:"editJob('"+jsq(a.id)+"')"})}));
@@ -509,7 +513,7 @@ function weekBoard(){let h='<div class="week">';for(let i=0;i<7;i++){const d=add
  return h+'</div>'}
 function jobCard(j){return '<div class="jobcard" role="button" tabindex="0" onclick="detail(\''+jsq(j.id)+'\')" onkeydown="if(event.key===\'Enter\')detail(\''+jsq(j.id)+'\')"><div style="display:flex;gap:6px;align-items:center;justify-content:space-between">'+tag(j)+'<span class="small muted" style="font-weight:600">'+esc(j.id)+'</span></div>'+
  '<div><div class="t">'+esc(j.pekerjaan)+'</div><div class="small muted" style="margin-top:3px">'+esc(j.pelanggan||'-')+' · '+esc(j.jamMulai)+(j.tanggalSelesai!==j.tanggalMulai?' · '+(daysBetween(j.tanggalMulai,j.tanggalSelesai)+1)+' hari':'')+'</div></div>'+
- '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+(j.personel.length?avatars(j.personel):'<span class="small" style="color:var(--warn-ink)">Belum ada personel</span>')+quickLinks(j)+'</div></div>'}
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+(j.personel.length?'<span style="display:flex;align-items:center;gap:8px">'+avatarsConf(j)+confSummary(j)+'</span>':'<span class="small" style="color:var(--warn-ink)">Belum ada personel</span>')+quickLinks(j)+'</div></div>'}
 
 /* ============ MY TASKS (PERSONNEL) ============ */
 function myTasks(){
@@ -538,8 +542,10 @@ function heroCard(j){const t=state.today,canStart=j.status==='Terjadwal'&&j.tang
  '<div onclick="detail(\''+jsq(j.id)+'\')" style="cursor:pointer"><div class="t">'+esc(j.pekerjaan)+'</div><div class="small" style="color:#4f5d62;margin-top:4px">'+esc(fmtRange(j))+' · '+esc(j.jamMulai)+'–'+esc(j.jamSelesai)+' · '+esc(j.pelanggan||'')+'</div></div>'+
  (rest.length?'<div class="small" style="display:flex;align-items:center;gap:8px;color:#4f5d62">'+avatars(rest)+'dengan '+esc(rest.map(n=>n.split(' ')[0]).join(' & '))+'</div>':'')+
  (j.keterangan?'<div style="background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;color:#4f5d62">'+esc(j.keterangan)+'</div>':'')+
+ (j.status!=='Dalam Proses'?confirmBlock(j):'')+
  '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+(w?'<a class="bigbtn" style="color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener">'+ic('wa',20)+'WA Klien</a>':'<span class="bigbtn" style="color:var(--soft)">WA belum ada</span>')+(m?'<a class="bigbtn" href="'+esc(m)+'" target="_blank" rel="noopener">'+ic('nav',20)+'Rute</a>':'<span class="bigbtn" style="color:var(--soft)">Alamat belum ada</span>')+'</div>'+
- (j.status==='Dalam Proses'?'<button class="btn dark" style="height:54px;border-radius:18px" onclick="completeJob(\''+jsq(j.id)+'\')">'+ic('check',20)+'Tandai selesai</button>'
+ '<button class="bigbtn" style="width:100%;color:#1d7a45" onclick="shareToGroup(\''+jsq(j.id)+'\')">'+ic('send',18)+'Bagikan / tanya di grup WhatsApp</button>'+
+ ((myConf(j)||{}).status==='Izin'?'':j.status==='Dalam Proses'?'<button class="btn dark" style="height:54px;border-radius:18px" onclick="completeJob(\''+jsq(j.id)+'\')">'+ic('check',20)+'Tandai selesai</button>'
   :'<div class="slide'+(canStart?'':' off')+'" data-id="'+esc(j.id)+'"><div class="fill"></div><div class="lbl">'+(canStart?'Geser untuk mulai':'Bisa dimulai '+esc(dayLabel(j.tanggalMulai).toLowerCase()))+'</div><div class="knob" style="color:'+(canStart?'var(--pri)':'var(--soft)')+'">'+ic('arrow',20)+'</div></div>')+'</article>'}
 function bindSlide(el){const k=el.querySelector('.knob'),f=el.querySelector('.fill');let x0=null,max=0;
  const set=x=>{k.style.left=(5+x)+'px';f.style.width=(x+46)+'px'};
@@ -551,6 +557,64 @@ function bindSlide(el){const k=el.querySelector('.knob'),f=el.querySelector('.fi
  const reset=()=>{k.style.transition='left .25s';f.style.transition='width .25s';set(0)};
  k.addEventListener('pointerup',end);k.addEventListener('pointercancel',reset)}
 
+/* ============ KONFIRMASI PENUGASAN ============ */
+const CONF={Siap:{l:'Siap',bg:'var(--ok)',fg:'var(--ok-ink)',ring:'var(--ok-dot)'},Izin:{l:'Izin',bg:'var(--red)',fg:'var(--red-ink)',ring:'#c46d6d'},Kendala:{l:'Ada kendala',bg:'var(--sun)',fg:'var(--sun-ink)',ring:'var(--sun-dot)'},'':{l:'Belum konfirmasi',bg:'#eef1f0',fg:'var(--muted)',ring:'#c9d3d0'}};
+const confOf=(j,n)=>(j.konfirmasi||[]).find(c=>c.nama.toLowerCase()===String(n).toLowerCase())||{nama:n,status:'',catatan:''};
+const myConf=j=>{const n=(j.personel||[]).find(x=>x.toLowerCase()===myName());return n?confOf(j,n):null};
+const canConfirm=j=>mine(j)&&open(j)&&j.tanggalSelesai>=state.today;
+const confPill=c=>{const k=CONF[c.status]||CONF[''];return '<span class="pill" style="background:'+k.bg+';color:'+k.fg+'">'+k.l+'</span>'};
+const avatarsConf=j=>'<span class="avs">'+j.personel.slice(0,4).map(n=>avatar(n,'','box-shadow:0 0 0 2px '+(CONF[confOf(j,n).status]||CONF['']).ring)).join('')+(j.personel.length>4?'<span class="av" style="background:#eef1f0;color:#4a5458">+'+(j.personel.length-4)+'</span>':'')+'</span>';
+function confSummary(j){const c=j.konfirmasi||[],siap=c.filter(x=>x.status==='Siap').length,izin=c.filter(x=>x.status==='Izin').length,kend=c.filter(x=>x.status==='Kendala').length;
+ if(!c.length)return '';const parts=[siap+'/'+c.length+' siap'];if(izin)parts.push(izin+' izin');if(kend)parts.push(kend+' kendala');
+ return '<span class="small" style="font-weight:700;color:'+(izin?'var(--red-ink)':kend?'var(--sun-ink)':siap===c.length?'var(--ok-ink)':'var(--muted)')+'">'+parts.join(' · ')+'</span>'}
+function confirmBlock(j){if(!canConfirm(j))return '';const c=myConf(j)||{status:''},id=jsq(j.id),editing=state.confEdit===j.id;
+ const buttons='<button class="btn" style="height:52px;border-radius:16px;width:100%" onclick="event.stopPropagation();confirmJob(\''+id+'\',\'Siap\')">'+ic('check',20)+'Siap, bekerja!</button>'+
+  '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" style="color:var(--red-ink);height:48px;white-space:normal;line-height:1.2" onclick="event.stopPropagation();confirmJob(\''+id+'\',\'Izin\')">Izin, tidak bertugas</button><button class="btn ghost" style="height:48px;white-space:normal;line-height:1.2" onclick="event.stopPropagation();confirmJob(\''+id+'\',\'Kendala\')">Ada kendala / pertanyaan</button></div>';
+ if(!c.status||editing)return '<div style="display:flex;flex-direction:column;gap:8px">'+(c.status?'':'<div class="small" style="font-weight:700;color:var(--sky-ink)">Konfirmasi penugasan ini:</div>')+buttons+'</div>';
+ const k=CONF[c.status],msg=c.status==='Siap'?'Anda sudah konfirmasi <b>siap bertugas</b>.':c.status==='Izin'?'Anda <b>izin, tidak bertugas</b>. Alasan: '+esc(c.catatan)+'<br>Admin akan mencari personel pengganti.':'Pertanyaan terkirim: '+esc(c.catatan);
+ return '<div class="alert" style="background:'+k.bg+';color:'+k.fg+';display:flex;gap:10px;align-items:flex-start"><span style="flex:1">'+msg+'</span><button class="small" style="text-decoration:underline;color:inherit;font-weight:700" onclick="event.stopPropagation();state.confEdit=\''+id+'\';render();if($(\'modalbg\').classList.contains(\'show\'))detail(\''+id+'\')">Ubah</button></div>'}
+async function confirmJob(id,status){const j=state.jobs.find(x=>x.id===id);if(!j)return;let note='';
+ if(status==='Izin'){note=await dialog({title:'Izin, tidak bertugas',body:'<b>'+esc(j.pekerjaan)+'</b> · '+esc(fmtRange(j))+'<br>Admin dan PIC akan diberi tahu agar bisa mencari pengganti.',ok:'Kirim izin',danger:true,input:{label:'Alasan izin *',placeholder:'Contoh: sakit, keperluan keluarga, bentrok tugas lain',required:true}});if(!note)return}
+ if(status==='Kendala'){note=await dialog({title:'Ada kendala / pertanyaan',body:'<b>'+esc(j.pekerjaan)+'</b> · '+esc(fmtRange(j))+'<br>Pesan dikirim ke Admin dan PIC. Anda tetap tercatat bertugas.',ok:'Kirim',input:{label:'Kendala atau pertanyaan *',placeholder:'Contoh: alamat lengkap belum ada, perlu bawa alat apa?',required:true}});if(!note)return}
+ try{const r=await call('confirmAssignment',id,status,note);state.confEdit='';toast(r.message);const wasOpen=$('modalbg').classList.contains('show');await refresh();if(wasOpen)detail(id);
+  if(status!=='Siap'&&await dialog({title:'Kirim juga ke grup WhatsApp?',body:'Bagikan '+(status==='Izin'?'info izin':'pertanyaan')+' ini ke grup tim beserta lampiran jadwalnya, supaya rekan lain juga tahu.',ok:'Bagikan ke grup',cancel:'Tidak perlu'}))shareToGroup(id,(status==='Izin'?'Izin, tidak bertugas. Alasan: ':'Pertanyaan: ')+note)}
+ catch(e){toast(e.message,true)}}
+
+/* ===== Bagikan ke grup WhatsApp (dengan lampiran gambar jadwal) ===== */
+function groupText(j,note){const me=state.user.nama.split(' ')[0];
+ return ['*'+(note?'['+me+'] ':'')+'Jadwal '+j.id+' · '+j.pekerjaan+'*'].concat(note?[note,'']:['']).concat(waJobLines(j))
+  .concat(['','Status tim:'].concat(j.personel.map((n,i)=>{const c=confOf(j,n);return '- '+n+(i===0?' (PIC)':'')+': '+CONF[c.status||''].l+(c.status&&c.status!=='Siap'&&c.catatan?' ('+c.catatan+')':'')})))
+  .concat(['','— Jadwal Tim PHSLO']).join('\n')}
+async function shareToGroup(id,note){const j=state.jobs.find(x=>x.id===id);if(!j)return;const text=groupText(j,note||'');
+ try{const blob=await jobImage(j);const file=new File([blob],'Jadwal '+j.id+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:'Jadwal '+j.id});return}
+  if(navigator.share){await navigator.share({text,title:'Jadwal '+j.id});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function jobImage(j){try{await document.fonts.ready}catch(e){}
+ const W=1080,P=64,F="'Plus Jakarta Sans',system-ui,sans-serif",cv=document.createElement('canvas'),x=cv.getContext('2d');
+ const wrap=(t,font,w)=>{x.font=font;const out=[];String(t||'-').split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out};
+ const t=typeOf(j.pekerjaan),rows=[['Pelanggan',j.pelanggan||'-'],['Tanggal',fmtRange(j)],['Jam',j.jamMulai+' – '+j.jamSelesai+' WIB'],['Alamat',j.alamat||j.lokasi||'-'],['Kontak klien',waText(j.noWA)]].concat(j.keterangan?[['Catatan',j.keterangan]]:[]);
+ const titleL=wrap(j.pekerjaan,'800 58px '+F,W-2*P-40),rowsL=rows.map(r=>wrap(r[1],'600 34px '+F,W-2*P-40-260));
+ let H=P+120+40+titleL.length*70+30+rowsL.reduce((a,l)=>a+l.length*46+26,0)+60+j.personel.length*76+150;
+ cv.width=W;cv.height=H;x.fillStyle='#f4f6f5';x.fillRect(0,0,W,H);
+ const rr=(X,Y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,Y,w,h,r);x.fill()};
+ rr(P-20,P-20,W-2*P+40,H-2*P+40,44,'#ffffff');
+ try{const lg=await loadImg(LOGO);x.drawImage(lg,P,P,96,96)}catch(e){}
+ x.fillStyle='#3b7a6d';x.font='800 34px '+F;x.fillText('Jadwal Tim PHSLO',P+120,P+44);x.fillStyle='#5b676b';x.font='600 26px '+F;x.fillText('PT Pelita Hati SLO · '+j.id,P+120,P+84);
+ let y=P+150;x.font='700 26px '+F;const tw=x.measureText(t.l).width+32;rr(P,y,tw,44,12,t.bg);x.fillStyle=t.fg;x.fillText(t.l,P+16,y+31);
+ const st=statusOf(j);x.font='700 26px '+F;const sw=x.measureText(st.l).width+32;rr(P+tw+12,y,sw,44,22,'#e7f0f8');x.fillStyle='#2a5689';x.fillText(st.l,P+tw+28,y+31);
+ y+=64;x.fillStyle='#1f2a2e';x.font='800 58px '+F;titleL.forEach(l=>{y+=62;x.fillText(l,P,y)});y+=34;
+ rows.forEach((r,i)=>{x.fillStyle='#7a8589';x.font='600 28px '+F;x.fillText(r[0],P,y+34);x.fillStyle='#1f2a2e';x.font='600 34px '+F;rowsL[i].forEach((l,k)=>x.fillText(l,P+260,y+34+k*46));y+=rowsL[i].length*46+26});
+ y+=20;x.fillStyle='#7a8589';x.font='800 26px '+F;x.fillText('TIM',P,y+20);y+=44;
+ j.personel.forEach((n,i)=>{const c=confOf(j,n),k={Siap:['#ddf1ea','#23584a'],Izin:['#f6e3e3','#8a2c2c'],Kendala:['#fbf1d3','#6e5200'],'':['#eef1f0','#5b676b']}[c.status||''],col=colorOf(n);
+  x.fillStyle=col[0];x.beginPath();x.arc(P+26,y+26,26,0,7);x.fill();x.fillStyle=col[1];x.font='800 24px '+F;x.textAlign='center';x.fillText(n.charAt(0).toUpperCase(),P+26,y+35);x.textAlign='left';
+  x.fillStyle='#1f2a2e';x.font='700 32px '+F;x.fillText(n+(i===0?' (PIC)':''),P+70,y+37);
+  const lb=CONF[c.status||''].l;x.font='700 24px '+F;const lw=x.measureText(lb).width+28;rr(W-P-lw,y+6,lw,40,20,k[0]);x.fillStyle=k[1];x.fillText(lb,W-P-lw+14,y+34);y+=76});
+ x.fillStyle='#7a8589';x.font='600 24px '+F;x.fillText('Dibagikan dari aplikasi Jadwal Tim PHSLO',P,H-P-6);
+ return new Promise(res=>cv.toBlob(res,'image/png'))}
+
 /* ============ JOBS LIST ============ */
 function listRow(j){const s=state.today,admin=isAdmin(),can=admin||mine(j);
  let acts='';
@@ -559,7 +623,7 @@ function listRow(j){const s=state.today,admin=isAdmin(),can=admin||mine(j);
  if(admin)acts+='<button class="btn sm ghost" aria-label="Edit" onclick="event.stopPropagation();editJob(\''+jsq(j.id)+'\')">'+ic('edit',15)+'</button>';
  return '<div class="lrow" role="button" tabindex="0" style="cursor:pointer" onclick="detail(\''+jsq(j.id)+'\')" onkeydown="if(event.key===\'Enter\')detail(\''+jsq(j.id)+'\')"><div class="datebox"><b>'+toDate(j.tanggalMulai).getDate()+'</b><small>'+fmt(j.tanggalMulai,{month:'short'})+'</small></div>'+
  '<div class="info"><b>'+esc(j.pekerjaan)+'</b><span class="small muted">'+esc(j.id)+' · '+esc(j.pelanggan||'-')+' · '+esc(fmtRange(j))+', '+esc(j.jamMulai)+'</span></div>'+
- (j.personel.length?avatars(j.personel):'')+pill(j)+quickLinks(j)+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>'}
+ (j.personel.length?avatarsConf(j):'')+(canConfirm(j)&&!(myConf(j)||{}).status?'<span class="pill" style="background:var(--sky);color:var(--sky-ink)">Perlu konfirmasi</span>':'')+pill(j)+quickLinks(j)+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>'}
 function jobsPage(){
  const F=[['','Semua'],['open','Aktif'],['late','Perlu update'],['Terjadwal','Terjadwal'],['Dalam Proses','Dalam proses'],['Ditunda','Ditunda'],['Selesai','Selesai'],['Batal','Batal']];
  $('content').innerHTML='<section class="hello"><div style="flex:1"><h1>'+(isAdmin()?'Semua jadwal':'Jadwal saya')+'</h1><p>'+state.jobs.length+' jadwal tercatat.</p></div>'+(isAdmin()?'<button class="btn only-m" onclick="openJobForm()">'+ic('plus')+'Jadwal baru</button>':'')+'</section>'+
@@ -593,9 +657,10 @@ async function detail(id){const j=state.jobs.find(x=>x.id===id);if(!j)return;
  if(can&&(j.status==='Dalam Proses'||j.terlambat))foot+='<button class="btn dark" onclick="closeModal();completeJob(\''+jsq(j.id)+'\')">'+ic('check',16)+'Tandai selesai</button>';
  openModal(j.id,
  '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'+tag(j)+pill(j)+'</div><div style="font-size:24px;font-weight:800;letter-spacing:-.5px;margin-bottom:14px">'+esc(j.pekerjaan)+'</div>'+
- '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'+(w?'<a class="btn sm ghost" style="color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener">'+ic('wa',16)+'WhatsApp klien</a>':'')+(m?'<a class="btn sm ghost" href="'+esc(m)+'" target="_blank" rel="noopener">'+ic('pin',16)+'Buka Maps</a>':'')+'</div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'+(w?'<a class="btn sm ghost" style="color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener">'+ic('wa',16)+'WhatsApp klien</a>':'')+(m?'<a class="btn sm ghost" href="'+esc(m)+'" target="_blank" rel="noopener">'+ic('pin',16)+'Buka Maps</a>':'')+(can?'<button class="btn sm" style="background:#25a35a" onclick="shareToGroup(\''+jsq(j.id)+'\')">'+ic('send',15)+'Bagikan ke grup WA</button>':'')+'</div>'+
+ (canConfirm(j)?'<div class="sec" style="margin:0 0 8px">Konfirmasi Anda</div><div style="margin-bottom:16px">'+confirmBlock(j)+'</div>':'')+
  '<div class="kv">'+kv.map(r=>'<div><small>'+r[0]+'</small><b>'+esc(r[1])+'</b></div>').join('')+'</div>'+
- '<div class="sec" style="margin:18px 0 8px">Tim</div><div style="display:flex;flex-direction:column;gap:8px">'+(j.personel.length?j.personel.map((n,i)=>'<div style="display:flex;align-items:center;gap:10px">'+avatar(n)+'<b style="font-size:14px;flex:1">'+esc(n)+'</b><span class="small muted">'+(i===0?'Koordinator / PIC':'Anggota')+'</span></div>').join(''):'<span class="small muted">Belum ada personel.</span>')+'</div>'+
+ '<div class="sec" style="margin:18px 0 8px;display:flex;gap:8px">Tim '+confSummary(j)+'</div><div style="display:flex;flex-direction:column;gap:10px">'+(j.personel.length?j.personel.map((n,i)=>{const c=confOf(j,n);return '<div style="display:flex;align-items:flex-start;gap:10px">'+avatar(n,'','box-shadow:0 0 0 2px '+CONF[c.status||''].ring)+'<div style="flex:1;min-width:0"><b style="font-size:14px">'+esc(n)+'</b><div class="small muted">'+(i===0?'Koordinator / PIC':'Anggota')+(c.catatan?' · <span style="color:'+CONF[c.status].fg+'">'+esc(c.catatan)+'</span>':'')+'</div></div>'+confPill(c)+'</div>'}).join(''):'<span class="small muted">Belum ada personel.</span>')+'</div>'+
  (admin&&j.personel.length&&open(j)?'<div class="sec" style="margin:18px 0 4px">Kabari tim via WhatsApp</div>'+j.personel.map(n=>waRow(n,waJobMessage(j,n),j.id,'Penugasan '+j.id)).join(''):'')+
  '<div class="sec" style="margin:18px 0 0">Riwayat</div><div id="dHist" class="small muted" style="padding:8px 0">Memuat riwayat…</div>',foot);
  try{const d=await call('getJobDetail',id);if($('dHist'))$('dHist').outerHTML=(d.history||[]).length?'<div class="tl">'+d.history.map(h=>'<div class="tli"><b style="font-size:14px">'+esc(h.jenis)+'</b><div class="small muted">'+esc(h.waktu)+' · '+esc(h.email)+(h.alasan?'<br>'+esc(h.alasan):'')+'</div></div>').join('')+'</div>':'<div class="small muted" style="padding:8px 0">Belum ada riwayat.</div>'}
