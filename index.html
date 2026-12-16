@@ -13,7 +13,6 @@
   <meta name="referrer" content="no-referrer">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,7 +28,8 @@ a{color:var(--pri)}
 /* top bar */
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
-.logo{width:38px;height:38px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.logo{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 1px 3px rgba(31,42,46,.12)}
+.logo img{width:100%;height:100%;display:block}
 .nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:8px}
 .nav button{padding:9px 14px;border-radius:12px;color:var(--muted);font-weight:600;font-size:14px;transition:background .15s,color .15s}
 .nav button:hover{color:var(--ink);background:#eaeeec}
@@ -205,7 +205,7 @@ body.auth .top .nav,body.auth .topright,body.auth .mnav{display:none!important}
 <body>
 <div class="wrap">
  <header class="top">
-  <div class="brand"><div class="logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>Pelita Hati</div>
+  <div class="brand"><div class="logo"><img id="logoImg" alt="Logo PT Pelita Hati SLO"></div>Pelita Hati</div>
   <nav class="nav" id="nav"></nav>
   <div class="topright">
    <button class="iconbtn bell" id="bellBtn" aria-label="Notifikasi" onclick="openNotifs()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge" style="display:none"></span></button>
@@ -226,6 +226,9 @@ body.auth .top .nav,body.auth .topright,body.auth .mnav{display:none!important}
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
 /* ============ STATE & UTIL ============ */
+const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEXdFBbjkU1XNyCfj0eTDhBrhkGNVDLHekUXJBMHSCIHcTMzgDh8UDBqhD+icTypekJ3EBG1ckDAcz8AAAD7FhcCfTX7k00FgzguBQfUFBdUCQv2jkoIFguUDRBmCgt2DA6sERS6EhTEEhRDBwcHaS8FJxIHOhs2JBWEDQ4HMxgHSiJ4TC2YEBKnDhLXg0lrRCcHVie6DQ9GLBrHDhAEIRAIYy0pGhCjYziuazwIXSoqfDZZOSJKgTqDUzSrjEeSWzapZR1LAAAAQHRSTlPb7yj+bf9XsShn2f9O/anCT4+gAPz9/v4Pzij1DW84S5KntRvNJkgTWjlvSHWJyzmRpRq2HbUKeYup+ir+VP1mA0yxqwAABiBJREFUeNq1Wot22jgQFZBHm6bt7oIt2cgPjHljAgGSkJD0//9qbdmyZD1sGXbntA2HxvdKd0aj0cigb2jIDbxwt9vvd7vQC1xk+hwwwvaigWQjz4ilkQDNFeDUogBdR4ACZ9BgkX85AVoPjMxDFxGgZGBsNRTgytGXFC0JAhlin6TRSSzwEtnxwG9BgEbC04mPZP+LEobGBH51aN5YN/2xV6VwzQjWbaLQr4h1Y0LAyxOOm5eqO6qVSSRA3MqKXLN04/LPoHoCxI0m6BsbF3QOqiPg8Eeo38K4uBMYgAZ/3m9pN4xBT+DUBlyTJ9QMPEGk09FQJmUsAUX8X4bPR6CnIvCvxJ+9cAyuTICuw8d/PjIQQFGQRBBJ/9XGnjYf1WGORILgivjpf2zsmRhLvkBgHP9Y+ub5V2fDvp1TpCpBKM5MBT3dxhax0zf27cub3fmnrwj2NU+AGh2AlzEkZkG4xJxvbdt+VS8HxBGEDfkNb1PcfPTQmrDvV0N7aP/RZL6QESBlFmG2tAr0FP8Bc6Fjp/gr6dcdfgqEIKmNIBxT+FQfq8Tv3mfw9oc+K3mUANV6eMKGn1JQfWZvBN5+Vj0y4gIJcKIpPTyFFifQtgid1wx+aHdm6mKAcylgmiknsOCGnxoRCH+m8Bn+5kXjtIj5FDCFVB44QJ4AnorQscmf+8a9ARGCdXXpVYz4lREsSFog4tv2W13JW+YFUCqkqi63kIv/9AN+vqfwUvhXzCs1AqVCihJowo8+/Xz+XcLbj7UZa1xqBOhGo6ohYxY+6d/zl83sqelgQ/0K6GySugmkH37w8MNnwyLDSwmiav7m7ER0JxnuvWfzNrxrYih02acE2lWGrdLDt7Zkm7uuSYnRB0gbpFOq0G3HVtrwtYu1DHTcoJhLpIxRIv9tTw2fxdPwrftSu5hdEGgr+yKGsn9//OyVsxgKHPl2/E18uthi5sDT7cWYXwGpvZ9vvySt0nxE8PFRfLzYmz0Q6oLoUMlCxc/3WffunoO333IvnCxNGIVgp8t03DKGkKoFv6fJjqqU/liVOVeT70ZgryMQEnUxDTi9Y+PvFKvhYGkJHODoMpFMkLP0RHnyPa89waTiAyJSrtS5cPVnuV6yr7UEkU6iA+SEsZYT3MeLLSEheYPKMzmSX4i1BFonY278S1oH9d7zzPezlwU+PkxjSPZseNQQRCDR5royNuGU4qcjP5ebXMzCiw1BDtO1tug9iQ+viPRni+ZYYTPVLLRAu2EWya6Ut4j/L2VwSVkvoanC19YsGFYEKtfXOycNnUCsS3Y+GOtriiLb5YP7LDdLxQIpvaRI1/oNJ9cIPlTw09yGZXyrZsOhVYuvroqK2T8W+K+V8JLCWAqiiG36nqZuJASfRXJ4EhaIdgIUdc3KFuXZIM6TwGdeKuapv5pDyCRlDzBdWOGlqq2zQIKLIn/SUnEpKCSv4j4HWl86Ej9/cfIoXAAtrG3LkdKRyqVucC7hF42eSi3A5VlVZcEGDVgdqT5A/WbRQ+w7rO6jcNJYvtceQFakdvilws85DjVnKFCccOZ6N6+I/LfWcYHJUVzU/4jryrpAOATKPcmnDP51diK5J85TEC/RUl10JcIhsDyHIxV+Fj2LByE9k3y3xfWHg0Q6iEcyPo2exZGjIJ+W2rp0Lx3Ey4NtJSF1q20I0gsp+hXxctLcRA0bmiEfqnMMnkwmB2zWG0Sqds6OH//97JLm16jaGAQCLe23PDccI5u7zPUttZnd6V6Er22psa5vJt2L/Te+rHWqbQpybc0Uf7O6tjUrtzWZSA56nF2G369rzLJIGoD+tfieujnuXNkcdwaKzhZQXx/8P+19niFoi/+X5gpEe8UStrtiCdmTyPSSyDfH900viaoMo7EZ/DjS48sXdfxFmpFOvDqKfV0R82Hl5t5tcQ+oqq1A412vo7+NRp5zyWVp+uB+IHDILyAgdy3c96uv9owvrMHOC3zXRch1/WC9k18maHNhLbrOwNYtr9yz4BuZwyftXxogFIazCC977YEIddP44obT8HJIY+4fezUcjte42I1envEToHgNYu3/Jy/PUJKxP78JHWKhN/eRabL9F45P6ULGQqHWAAAAAElFTkSuQmCC';
+document.getElementById('logoImg').src=LOGO;
+const logoBig=()=>'<div class="logo" style="width:64px;height:64px"><img src="'+LOGO+'" alt="Logo PT Pelita Hati SLO"></div>';
 let state={user:null,people:[],jobs:[],customers:[],stats:{},today:'',page:'home',month:null,weekStart:null,jobFilter:'',jobQuery:'',editing:null,selectedPeople:[],accounts:[]};
 const $=id=>document.getElementById(id);
 const isAdmin=()=>state.user&&state.user.role==='Admin';
@@ -363,9 +366,9 @@ async function boot(){
 /* ============ LOGIN (kode email) ============ */
 const cleanApi=u=>String(u||'').trim().split(/[?#]/)[0].replace(/\/dev$/,'/exec');
 function authShell(inner){document.body.classList.add('auth');closeModal();$('content').innerHTML='<div class="authwrap"><div class="authcard">'+inner+'</div></div>'}
-function showServerSetup(){authShell('<div class="logo" style="width:48px;height:48px;border-radius:16px">'+ic('bell',22)+'</div><h1>Hubungkan server</h1><p class="small muted" style="margin:0">Tempel URL Web App Apps Script (berakhiran <b>/exec</b>). Biasanya Admin membagikan link yang sudah berisi alamat ini.</p><div class="f"><label for="srv">URL Web App</label><input id="srv" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(apiUrl())+'"></div><button class="btn" onclick="saveServer()">Simpan</button>');setTimeout(()=>$('srv').focus(),50)}
+function showServerSetup(){authShell(logoBig()+'<h1>Hubungkan server</h1><p class="small muted" style="margin:0">Tempel URL Web App Apps Script (berakhiran <b>/exec</b>). Biasanya Admin membagikan link yang sudah berisi alamat ini.</p><div class="f"><label for="srv">URL Web App</label><input id="srv" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(apiUrl())+'"></div><button class="btn" onclick="saveServer()">Simpan</button>');setTimeout(()=>$('srv').focus(),50)}
 function saveServer(){const u=cleanApi($('srv').value);if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){toast('URL harus URL Web App Apps Script yang berakhiran /exec.',true);return}lsSet(LS.api,u);showLogin()}
-function showLogin(msg){state.user=null;authShell('<div class="logo" style="width:48px;height:48px;border-radius:16px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div><h1>Masuk</h1><p class="small muted" style="margin:0">'+esc(msg||'Masukkan email yang terdaftar. Kami kirim kode 6 digit ke email tersebut.')+'</p>'+
+function showLogin(msg){state.user=null;authShell(logoBig()+'<div><div class="small muted" style="font-weight:700;letter-spacing:.5px">PT PELITA HATI SLO</div><h1>Masuk</h1></div><p class="small muted" style="margin:0">'+esc(msg||'Masukkan email yang terdaftar. Kami kirim kode 6 digit ke email tersebut.')+'</p>'+
  '<form onsubmit="event.preventDefault();requestCode()" style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="lgE">Email</label><input id="lgE" type="email" autocomplete="email" required value="'+esc(lsGet(LS.email))+'" placeholder="nama@gmail.com"></div><button class="btn" id="lgB">Kirim kode</button></form>'+
  (IS_GAS?'':'<button class="small muted" style="align-self:center;text-decoration:underline" onclick="showServerSetup()">Ubah server</button>'));setTimeout(()=>$('lgE').focus(),50)}
 async function requestCode(){const email=$('lgE').value.trim().toLowerCase();if(!email)return;
