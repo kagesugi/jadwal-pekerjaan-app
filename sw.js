@@ -1,8 +1,8 @@
 /* Jadwal Tim PHSLO service worker: menyimpan tampilan aplikasi agar cepat dibuka.
    Data jadwal TIDAK disimpan di sini; selalu diambil dari server (Apps Script). */
-const VERSION = '3f20d156d4';
+const VERSION = '3ec67ae36c';
 const CACHE = 'jp-shell-' + VERSION;
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/badge-72.png'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/badge-72.png', 'icons/badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -48,7 +48,7 @@ self.addEventListener('push', e => {
     // Aplikasi sedang dibuka: cukup tampil di dalam aplikasi.
     if (list.some(c => c.visibilityState === 'visible' && c.focused)) return;
     return self.registration.showNotification(title, {
-      body, icon: 'icons/icon-192.png', badge: 'icons/badge-72.png', tag: d.tag || undefined,
+      body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: d.tag || undefined,
       renotify: !!d.tag, data: { job: d.jobId || '' }, vibrate: [120, 60, 120]
     });
   }));

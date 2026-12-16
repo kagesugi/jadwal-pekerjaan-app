@@ -453,7 +453,7 @@ async function testPush(btn){await busy(btn,async()=>{try{toast((await call('sen
 /* Token push bisa berganti: perbarui sekali sehari bila push sudah aktif di perangkat ini. */
 async function refreshPush(){if(!pushReady()||!notifAllowed()||!lsGet(LS.push))return;if(Date.now()-Number(lsGet(LS.pushAt)||0)<864e5)return;
  try{const t=await fcmToken();if(t){if(t!==lsGet(LS.push))await call('unregisterPush',lsGet(LS.push)).catch(()=>{});await call('registerPush',t,deviceName());lsSet(LS.push,t);lsSet(LS.pushAt,String(Date.now()))}}catch(e){}}
-function systemNotify(it){if(!notifAllowed()||document.visibilityState==='visible'||lsGet(LS.push))return;const opt={body:it.isi,tag:it.id,icon:'icons/icon-192.png',badge:'icons/badge-72.png',data:{job:it.jobId}};
+function systemNotify(it){if(!notifAllowed()||document.visibilityState==='visible'||lsGet(LS.push))return;const opt={body:it.isi,tag:it.id,icon:'icons/icon-192.png',badge:'icons/badge-96.png',data:{job:it.jobId}};
  if(state.swReg&&state.swReg.showNotification)state.swReg.showNotification(it.judul,opt).catch(()=>{});else try{new Notification(it.judul,opt)}catch(e){}}
 
 /* ============ HOME (ADMIN) ============ */
