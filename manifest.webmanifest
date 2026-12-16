@@ -1,6 +1,6 @@
 {
-  "name": "Jadwal Pekerjaan – Pelita Hati",
-  "short_name": "Jadwal",
+  "name": "Jadwal Tim PHSLO",
+  "short_name": "Jadwal PHSLO",
   "description": "Jadwal dan penugasan pekerjaan tim PT Pelita Hati SLO.",
   "id": "./",
   "start_url": "./",
@@ -20,6 +20,6 @@
   "shortcuts": [
     {"name": "Jadwal baru", "short_name": "Baru", "url": "./?go=new", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
     {"name": "Kalender", "short_name": "Kalender", "url": "./?go=calendar", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Semua jadwal", "short_name": "Jadwal", "url": "./?go=jobs", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+    {"name": "Semua jadwal", "short_name": "Jadwal PHSLO", "url": "./?go=jobs", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }

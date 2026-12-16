@@ -1,6 +1,6 @@
-# Jadwal Pekerjaan — aplikasi (PWA)
+# Jadwal Tim PHSLO — aplikasi (PWA)
 
-Tampilan aplikasi Jadwal Pekerjaan PT Pelita Hati SLO yang bisa dipasang di HP dan laptop.
+Tampilan aplikasi Jadwal Tim PHSLO milik PT Pelita Hati SLO yang bisa dipasang di HP dan laptop.
 Isi repository ini dibuat otomatis dari folder `pwa/` di repository sumber (private) dengan `node tools/build-pwa.js`.
 
 - Hanya berisi tampilan (HTML, ikon, service worker). Tidak ada data dan tidak ada URL server di kode.

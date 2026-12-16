@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Jadwal Pekerjaan</title>
-  <meta name="description" content="Jadwal dan penugasan pekerjaan tim PT Pelita Hati SLO">
+  <title>Jadwal Tim PHSLO</title>
+  <meta name="description" content="Jadwal Tim PHSLO – jadwal dan penugasan pekerjaan tim PT Pelita Hati SLO">
   <meta name="theme-color" content="#3b7a6d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Jadwal">
+  <meta name="apple-mobile-web-app-title" content="Jadwal PHSLO">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
   <link rel="manifest" href="manifest.webmanifest">
@@ -188,6 +188,7 @@ body.auth .top .nav,body.auth .topright,body.auth .mnav{display:none!important}
 @media(max-width:760px){
  .wrap{padding:16px 16px 110px}
  .nav,.top .hide-m{display:none}
+ .top{flex-wrap:nowrap;gap:8px}.brand{font-size:15px;white-space:nowrap;min-width:0;gap:8px}.topright{gap:6px}.topright .iconbtn,#avatar{width:40px;height:40px}
  .hello h1{font-size:27px}.hello{margin-bottom:16px}
  .fgrid,.kv{grid-template-columns:1fr}
  .modalbg{align-items:flex-end;padding:0}
@@ -205,7 +206,7 @@ body.auth .top .nav,body.auth .topright,body.auth .mnav{display:none!important}
 <body>
 <div class="wrap">
  <header class="top">
-  <div class="brand"><div class="logo"><img id="logoImg" alt="Logo PT Pelita Hati SLO"></div>Pelita Hati</div>
+  <div class="brand"><div class="logo"><img id="logoImg" alt="Logo PT Pelita Hati SLO"></div><span>Jadwal Tim <span style="color:var(--pri)">PHSLO</span></span></div>
   <nav class="nav" id="nav"></nav>
   <div class="topright">
    <button class="iconbtn bell" id="bellBtn" aria-label="Notifikasi" onclick="openNotifs()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge" style="display:none"></span></button>
@@ -581,7 +582,7 @@ function waBriefingMessage(name,jobs,date){return ['Halo '+String(name).split(' 
 
 /* ===== Lonceng notifikasi ===== */
 let lastUnread=-1;
-function drawBell(){const n=(state.notifications||{}).unread||0,b=$('bellBadge');if('setAppBadge' in navigator){(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n;$('bellBtn').setAttribute('aria-label','Notifikasi'+(n?', '+n+' belum dibaca':''));document.title=(n?'('+n+') ':'')+'Jadwal Pekerjaan';
+function drawBell(){const n=(state.notifications||{}).unread||0,b=$('bellBadge');if('setAppBadge' in navigator){(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n;$('bellBtn').setAttribute('aria-label','Notifikasi'+(n?', '+n+' belum dibaca':''));document.title=(n?'('+n+') ':'')+'Jadwal Tim PHSLO';
  if(lastUnread>=0&&n>lastUnread){const fresh=(state.notifications.items||[]).filter(x=>!x.dibaca).slice(0,n-lastUnread);if(fresh[0])toast(fresh[0].judul+': '+fresh[0].isi);fresh.forEach(systemNotify)}lastUnread=n}
 async function pollNotifs(){try{state.notifications=await call('getNotifications');drawBell()}catch(e){}}
 function ago(w){const d=new Date(String(w).replace(' ','T')),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return esc(w);if(m<1)return 'baru saja';if(m<60)return m+' menit lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';const dd=Math.round(h/24);return dd===1?'kemarin':dd+' hari lalu'}
