@@ -235,7 +235,7 @@ const $=id=>document.getElementById(id);
 const isAdmin=()=>state.user&&state.user.role==='Admin';
 /* Transport: di halaman Apps Script memakai google.script.run, di versi aplikasi (PWA) memakai fetch ke URL Web App. */
 const IS_GAS=!!(window.google&&google.script&&google.script.run);
-const LS={api:'jp-api',token:'jp-token',email:'jp-email'};
+const LS={api:'jp-api',token:'jp-token',email:'jp-email',push:'jp-push',pushAt:'jp-push-at'};
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 const apiUrl=()=>lsGet(LS.api);
@@ -342,7 +342,7 @@ async function init(){
  if(q.get('api')){lsSet(LS.api,cleanApi(q.get('api')));}
  state.launch={go:q.get('go')||'',job:q.get('job')||''};
  if(!IS_GAS&&(q.get('api')||q.get('go')||q.get('job')))history.replaceState(null,'',location.pathname);
- if(!IS_GAS&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){navigator.serviceWorker.register('sw.js').then(r=>state.swReg=r).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.openJob&&state.user)detail(e.data.openJob)})}
+ if(!IS_GAS&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){navigator.serviceWorker.register('sw.js').then(r=>state.swReg=r).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.openJob&&state.user)detail(d.openJob);if(d.push&&state.user){toast(d.push.title+': '+d.push.body);pollNotifs()}})}
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installEvt=e});
  document.addEventListener('keydown',e=>{
   if(document.body.classList.contains('auth'))return;
@@ -363,7 +363,7 @@ async function boot(){
   const L=state.launch||{};state.launch=null;
   if(L&&L.go==='new'&&isAdmin()){render();openJobForm()}else{if(L&&L.go&&pages().some(p=>p.id===L.go))state.page=L.go;render()}
   if(L&&L.job)setTimeout(()=>detail(L.job),100);
-  drawBell();
+  drawBell();refreshPush();
  }catch(e){if(/masuk lagi|AUTH_REQUIRED/i.test(e.message))return;
   $('content').innerHTML='<div class="card empty"><div class="art">'+ic('warn',28)+'</div><b style="color:var(--ink);font-size:16px">Aplikasi belum dapat diakses</b><p>'+esc(e.message)+'</p><p class="small">Pastikan akun Anda terdaftar di sheet AKUN dan berstatus Aktif.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="boot()">Coba lagi</button>'+(IS_GAS?'':'<button class="btn ghost" onclick="showServerSetup()">Ubah server</button>')+'<button class="btn ghost" onclick="logout()">Masuk dengan akun lain</button></div></div>'}}
 
@@ -402,7 +402,7 @@ async function setPassword(email){const code=$('spC').value,p=$('spP').value,p2=
  if(code.length!==6){toast('Masukkan kode 6 digit dari email.',true);return}if(err){toast(err,true);return}
  await busy($('spB'),async()=>{try{const r=await rawCall('authSetPassword',email,code,p,deviceName());saveToken(r.token,true);toast('Password tersimpan. Selamat datang, '+r.nama.split(' ')[0]+'.');$('content').innerHTML='<div class="skel" style="height:300px"></div>';await boot()}catch(e){toast(e.message,true)}})}
 function deviceName(){const u=navigator.userAgent;const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Perangkat';const br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Browser';return os+' · '+br+(matchMedia('(display-mode: standalone)').matches?' (aplikasi)':'')}
-async function logout(){const t=getToken();saveToken('');if(t)rawCall('authLogout',t).catch(()=>{});if('setAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});showLogin('Anda sudah keluar. Masuk lagi dengan email terdaftar.')}
+async function logout(){const pt=lsGet(LS.push);if(pt){await call('unregisterPush',pt).catch(()=>{});lsSet(LS.push,'')}const t=getToken();saveToken('');if(t)rawCall('authLogout',t).catch(()=>{});if('setAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});showLogin('Anda sudah keluar. Masuk lagi dengan email terdaftar.')}
 
 /* ============ MENU AKUN, PASANG APLIKASI, NOTIFIKASI SISTEM ============ */
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -410,7 +410,10 @@ const notifAllowed=()=>'Notification' in window&&Notification.permission==='gran
 function accountMenu(){if(!state.user)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
  const items=[];
  if(!IS_GAS&&!isStandalone())items.push(state.installEvt?'<button class="menuItem" onclick="installApp()">'+ic('plus')+'Pasang aplikasi di perangkat ini</button>':'<div class="alert" style="background:#f4f6f5">'+ic('plus',16)+' <b>Pasang aplikasi:</b> '+(ios?'di Safari tekan tombol Bagikan lalu <b>Tambah ke Layar Utama</b>.':'buka menu browser (⋮) lalu pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.')+'</div>');
- if(!IS_GAS&&'Notification' in window&&!notifAllowed())items.push('<button class="menuItem" onclick="askNotif()">'+ic('bell')+'Izinkan notifikasi di perangkat ini</button>');
+ if(pushReady()){
+  if(lsGet(LS.push)&&notifAllowed())items.push('<button class="menuItem" onclick="testPush(this)">'+ic('bell')+'Kirim tes push notification</button><button class="menuItem" onclick="disablePush()">'+ic('bell')+'Matikan push di perangkat ini</button>');
+  else items.push(ios&&!isStandalone()?'<div class="alert" style="background:var(--sun);color:var(--sun-ink)">Di iPhone, pasang aplikasi ke Layar Utama dulu, lalu buka dari ikonnya untuk mengaktifkan push notification.</div>':'<button class="menuItem" style="color:var(--pri)" onclick="enablePush(this)">'+ic('bell')+'Aktifkan push notification</button>');
+ }else if(!IS_GAS&&'Notification' in window&&!notifAllowed())items.push('<button class="menuItem" onclick="askNotif()">'+ic('bell')+'Izinkan notifikasi di perangkat ini</button>');
  if(isAdmin()&&!IS_GAS)items.push('<button class="menuItem" onclick="copyInvite()">'+ic('send')+'Salin link aplikasi untuk tim</button>');
  items.push('<button class="menuItem" onclick="changePwForm()">'+ic('gear')+'Ganti password</button>');
  if(!IS_GAS)items.push('<button class="menuItem" onclick="showDevices()">'+ic('team')+'Perangkat yang masuk</button>');
@@ -426,7 +429,31 @@ async function copyInvite(){const l=inviteLink();try{await navigator.clipboard.w
 async function showDevices(){openModal('Perangkat yang masuk','<div id="devBox"><div class="skel" style="height:120px"></div></div>','<button class="btn ghost" onclick="logoutOthers(this)">Keluarkan perangkat lain</button>',true);
  try{const l=await call('getMySessions');$('devBox').innerHTML=l.map(d=>'<div class="waRow"><span class="mini" style="background:var(--pri-soft);color:var(--pri)">'+ic('team',16)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(d.device)+'</b><div class="small muted">Masuk '+esc(d.created)+'</div></div></div>').join('')||'<div class="empty">Tidak ada data.</div>'}catch(e){$('devBox').textContent=e.message}}
 async function logoutOthers(btn){await busy(btn,async()=>{try{toast((await call('logoutOtherSessions',getToken())).message);closeModal()}catch(e){toast(e.message,true)}})}
-function systemNotify(it){if(!notifAllowed()||document.visibilityState==='visible')return;const opt={body:it.isi,tag:it.id,icon:'icons/icon-192.png',badge:'icons/badge-72.png',data:{job:it.jobId}};
+/* ===== Push notification (Firebase Cloud Messaging) ===== */
+const FB_V='10.12.2';
+const pushReady=()=>!IS_GAS&&!!(state.push&&state.push.enabled)&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('Gagal memuat '+src));document.head.appendChild(el)})}
+async function fcmToken(){
+ await loadScript('https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-app-compat.js');
+ await loadScript('https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-messaging-compat.js');
+ if(!(await firebase.messaging.isSupported()))throw new Error('Browser ini belum mendukung push notification.');
+ if(!firebase.apps.length)firebase.initializeApp(state.push.config);
+ const reg=state.swReg||await navigator.serviceWorker.ready;
+ return firebase.messaging().getToken({vapidKey:state.push.vapidKey,serviceWorkerRegistration:reg})}
+async function enablePush(btn){try{
+  const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser.',true);return}
+  if(btn){btn.disabled=true;btn.textContent='Mengaktifkan…'}
+  const t=await fcmToken();if(!t)throw new Error('Token push tidak didapat.');
+  const old=lsGet(LS.push);if(old&&old!==t)await call('unregisterPush',old).catch(()=>{});
+  await call('registerPush',t,deviceName());lsSet(LS.push,t);lsSet(LS.pushAt,String(Date.now()));closeModal();
+  toast('Push notification aktif di perangkat ini.');setTimeout(()=>call('sendTestPush').catch(()=>{}),1500)
+ }catch(e){toast(e.message,true);if(btn){btn.disabled=false;btn.textContent='Aktifkan push notification'}}}
+async function disablePush(){const t=lsGet(LS.push);lsSet(LS.push,'');closeModal();try{if(t)await call('unregisterPush',t);if(window.firebase&&firebase.apps.length)await firebase.messaging().deleteToken().catch(()=>{});toast('Push notification dimatikan di perangkat ini.')}catch(e){toast(e.message,true)}}
+async function testPush(btn){await busy(btn,async()=>{try{toast((await call('sendTestPush')).message)}catch(e){toast(e.message,true)}})}
+/* Token push bisa berganti: perbarui sekali sehari bila push sudah aktif di perangkat ini. */
+async function refreshPush(){if(!pushReady()||!notifAllowed()||!lsGet(LS.push))return;if(Date.now()-Number(lsGet(LS.pushAt)||0)<864e5)return;
+ try{const t=await fcmToken();if(t){if(t!==lsGet(LS.push))await call('unregisterPush',lsGet(LS.push)).catch(()=>{});await call('registerPush',t,deviceName());lsSet(LS.push,t);lsSet(LS.pushAt,String(Date.now()))}}catch(e){}}
+function systemNotify(it){if(!notifAllowed()||document.visibilityState==='visible'||lsGet(LS.push))return;const opt={body:it.isi,tag:it.id,icon:'icons/icon-192.png',badge:'icons/badge-72.png',data:{job:it.jobId}};
  if(state.swReg&&state.swReg.showNotification)state.swReg.showNotification(it.judul,opt).catch(()=>{});else try{new Notification(it.judul,opt)}catch(e){}}
 
 /* ============ HOME (ADMIN) ============ */
@@ -724,8 +751,21 @@ async function settingsPage(){if(!isAdmin())return go('home');
  '<div class="row" style="margin-bottom:20px"><section class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Pengingat H-1</h2><p class="small muted" style="margin:0">Setiap pagi sekitar pukul 08.00 WIB, personel menerima email untuk tugas besok.</p><button class="btn ghost" style="align-self:flex-start" onclick="installReminder(this)">'+ic('bell',16)+'Aktifkan pengingat harian</button></section>'+
  '<section class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Notifikasi Google Calendar</h2><p class="small muted" style="margin:0">Personel diundang sebagai tamu di event jadwalnya. Aplikasi Google Calendar di HP mereka akan memberi notifikasi sesuai pengaturan notifikasi masing-masing.</p><label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px"><input type="checkbox" id="invT" '+(state.calendarInvites!==false?'checked':'')+' onchange="toggleInvites(this)" style="width:20px;height:20px;accent-color:var(--pri)">Undang personel ke event Calendar</label><button class="btn ghost" style="align-self:flex-start" onclick="resyncCal(this)">'+ic('cal',16)+'Sinkronkan jadwal mendatang</button></section>'+
  '<section class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Kirim briefing</h2><p class="small muted" style="margin:0">Lewat email ke semua personel sekaligus, atau lewat WhatsApp satu per satu.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="bDate" aria-label="Tanggal briefing" value="'+addDays(state.today,1)+'" style="height:44px;border-radius:13px;border:1px solid var(--line);padding:0 12px"><button class="btn" onclick="briefing($(\'bDate\').value)">'+ic('send',16)+'Kirim</button></div></section></div>'+
+ '<section class="card" id="pushCard" style="margin-bottom:20px"><div class="skel" style="height:80px"></div></section>'+
  '<section class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><h2 class="h2" style="flex:1">Akun pengguna</h2><button class="btn sm" onclick="accountForm()">'+ic('plus',15)+'Tambah akun</button></div><div id="accBox" class="scroll-x"><div class="skel" style="height:140px"></div></div></section>';
- try{state.accounts=await call('getAccountAdminData');drawAccounts()}catch(e){$('accBox').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+ try{state.accounts=await call('getAccountAdminData');drawAccounts()}catch(e){$('accBox').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ try{drawPushCard(await call('getPushAdmin'))}catch(e){$('pushCard').innerHTML='<div class="small muted">'+esc(e.message)+'</div>'}}
+function drawPushCard(p){const on=!!(state.push&&state.push.enabled);
+ $('pushCard').innerHTML='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 class="h2" style="flex:1">Push notification (Firebase)</h2><span class="pill" style="background:'+(on?'var(--ok)':'var(--sun)')+';color:'+(on?'var(--ok-ink)':'var(--sun-ink)')+'">'+(on?'Aktif · '+p.devices+' perangkat terdaftar':'Belum diatur')+'</span></div>'+
+ '<p class="small muted">Notifikasi muncul di bar notifikasi HP walaupun aplikasi tertutup. Isi tiga data dari Firebase console (langkahnya ada di README bagian 14).</p>'+
+ '<form id="pushF" onsubmit="event.preventDefault();savePush()" class="fgrid">'+
+ '<div class="f full"><label for="pwCfg">1. Konfigurasi web (firebaseConfig)</label><textarea id="pwCfg" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, messagingSenderId: &quot;…&quot;, appId: &quot;…&quot; };" style="min-height:110px;font-family:monospace;font-size:12px">'+esc(p.webConfig)+'</textarea></div>'+
+ '<div class="f full"><label for="pwVap">2. Kunci Web Push (VAPID, key pair)</label><input id="pwVap" value="'+esc(p.vapidKey)+'" placeholder="BKx…" style="font-family:monospace;font-size:12px"></div>'+
+ '<div class="f full"><label for="pwSa">3. File JSON akun layanan '+(p.serviceAccount?'<span class="small" style="color:var(--ok-ink)">(tersimpan: '+esc(p.serviceAccount)+'; kosongkan bila tidak diganti)</span>':'')+'</label><input id="pwSa" type="file" accept=".json,application/json" style="padding-top:10px"></div>'+
+ '<div class="f full" style="flex-direction:row;gap:8px;flex-wrap:wrap"><button class="btn" id="pwSave">Simpan & hubungkan</button>'+(on?'<button type="button" class="btn ghost" onclick="accountMenu()">Aktifkan di perangkat ini</button>':'')+'</div></form>'+
+ '<p class="small muted" style="margin:10px 0 0">Kunci akun layanan hanya disimpan di server (Script Properties) dan tidak pernah dikirim ke HP.</p>'}
+async function savePush(){const f=$('pwSa').files[0];const sa=f?await f.text():'';
+ await busy($('pwSave'),async()=>{try{const r=await call('setPushConfig',$('pwCfg').value,$('pwVap').value.trim(),sa);toast(r.message);const b=await call('getBootstrap');Object.assign(state,b);drawPushCard(await call('getPushAdmin'))}catch(e){toast(e.message,true)}})}
 function drawAccounts(){$('accBox').innerHTML='<table class="t" style="min-width:560px"><thead><tr><th style="width:32%">Email</th><th style="width:22%">Nama</th><th style="width:12%">Role</th><th style="width:12%">Status</th><th style="width:14%">Password</th><th style="width:8%"><span style="position:absolute;left:-9999px">Aksi</span></th></tr></thead><tbody>'+state.accounts.map((a,i)=>'<tr><td>'+esc(a.email)+'</td><td>'+esc(a.nama)+'</td><td><span class="pill" style="background:'+(a.role==='Admin'?'var(--lav)':'#f1f3f2')+';color:'+(a.role==='Admin'?'var(--lav-ink)':'var(--muted)')+'">'+esc(a.role)+'</span></td><td><span class="pill" style="background:'+(a.status==='Aktif'?'var(--ok)':'var(--red)')+';color:'+(a.status==='Aktif'?'var(--ok-ink)':'var(--red-ink)')+'">'+esc(a.status)+'</span></td><td><span class="small" style="color:'+(a.password?'var(--ok-ink)':'var(--warn-ink)')+';font-weight:600">'+(a.password?'Sudah dibuat':'Belum dibuat')+'</span></td><td><button class="btn sm ghost" aria-label="Edit akun" onclick="accountForm('+i+')">'+ic('edit',15)+'</button></td></tr>').join('')+'</tbody></table>'}
 function accountForm(i){const a=Number.isInteger(i)?state.accounts[i]:null,v=a||{};
  openModal(a?'Edit akun':'Tambah akun','<form id="aform" onsubmit="event.preventDefault();saveAcc()"><div class="fgrid"><div class="f full"><label for="aE">Email Google *</label><input id="aE" name="email" type="email" required value="'+esc(v.email||'')+'" '+(a?'readonly':'')+'></div><div class="f full"><label for="aN">Nama *</label><input id="aN" name="nama" required value="'+esc(v.nama||'')+'"></div><div class="f"><label for="aR">Role</label><select id="aR" name="role"><option'+(v.role!=='Admin'?' selected':'')+'>Personel</option><option'+(v.role==='Admin'?' selected':'')+'>Admin</option></select></div><div class="f"><label for="aS">Status</label><select id="aS" name="status"><option'+(v.status!=='Nonaktif'?' selected':'')+'>Aktif</option><option'+(v.status==='Nonaktif'?' selected':'')+'>Nonaktif</option></select></div></div><p class="small muted">Pengguna masuk dengan email ini dan password masing-masing. Password dibuat sendiri oleh pengguna lewat kode email.</p></form>',
