@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Jadwal Pekerjaan</title>
+  <meta name="description" content="Jadwal dan penugasan pekerjaan tim PT Pelita Hati SLO">
+  <meta name="theme-color" content="#3b7a6d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jadwal">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#1f2a2e;--muted:#5b676b;--soft:#7a8589;--line:#e6ebe9;--pri:#3b7a6d;--pri2:#2c5e54;--pri-soft:#e5f1ed;--sky:#e7f0f8;--sky-ink:#2a5689;--warn:#fcf0ea;--warn-ink:#8a3f1d;--warn-dot:#e08a63;--sun:#fbf1d3;--sun-ink:#6e5200;--sun-dot:#d9ae3f;--ok:#ddf1ea;--ok-ink:#23584a;--ok-dot:#5fae97;--lav:#ece9fb;--lav-ink:#463a96;--red:#f6e3e3;--red-ink:#8a2c2c;--r:22px;--shadow:0 1px 2px rgba(31,42,46,.04),0 8px 24px rgba(31,42,46,.05)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--pri)}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 28px 60px}
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:8px}
+.nav button{padding:9px 14px;border-radius:12px;color:var(--muted);font-weight:600;font-size:14px;transition:background .15s,color .15s}
+.nav button:hover{color:var(--ink);background:#eaeeec}
+.nav button.active{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(31,42,46,.07)}
+.topright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.iconbtn{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;color:var(--ink);transition:transform .15s}
+.iconbtn:hover{transform:translateY(-1px)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;border:2px solid #fff;flex:none}
+.av.lg{width:44px;height:44px;font-size:15px;border:0}
+.avs{display:flex}.avs .av+.av{margin-left:-8px}
+/* buttons */
+.btn{height:44px;padding:0 18px;border-radius:14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pri);color:#fff;transition:transform .15s,background .15s,box-shadow .15s;white-space:nowrap}
+.btn{text-decoration:none}
+.btn:hover{background:var(--pri2);transform:translateY(-1px);box-shadow:0 6px 16px rgba(59,122,109,.25)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.sm{height:36px;padding:0 12px;border-radius:11px;font-size:13px}
+.btn.dark{background:var(--ink)}.btn.dark:hover{background:#000;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:#f7f9f8;box-shadow:none}
+.btn.danger{background:#b4473a}.btn.danger:hover{background:#963a2f;box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.tag{display:inline-flex;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.glow{box-shadow:0 0 0 5px color-mix(in srgb,currentColor 22%,transparent)}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.muted{color:var(--muted)}.small{font-size:13px}
+.hello{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin:4px 4px 22px}
+.hello h1{margin:6px 0 0;font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.hello p{margin:8px 0 0;font-size:16px;color:var(--muted)}
+.sun{display:inline-block;width:13px;height:13px;border-radius:50%;background:#f2c879;vertical-align:middle;box-shadow:0 0 0 6px var(--sun);margin-left:6px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #fbf1d3aa}}
+.ring{display:flex;align-items:center;gap:16px;background:#fff;border-radius:22px;padding:14px 20px 14px 14px;box-shadow:var(--shadow)}
+.ring circle.v{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.jobcard{background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;transition:transform .15s,box-shadow .15s;cursor:pointer;text-align:left;width:100%}
+.jobcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,42,46,.08)}
+.jobcard .t{font-size:17px;font-weight:800;line-height:1.25}
+.mini{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
+.check{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px}
+.check .info{flex:1;min-width:0}
+.check b{display:block;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+/* week board */
+.week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;min-width:860px}
+.col{display:flex;flex-direction:column;gap:8px;min-height:170px;padding:12px;border-radius:18px;background:#f7f8f8}
+.col.today{background:#fff;box-shadow:inset 0 0 0 2px var(--pri)}
+.col .dh{font-size:12px;color:var(--muted);font-weight:600}.col .dh b{font-size:18px;color:var(--ink);margin-left:4px}
+.chip{border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.35;text-align:left;width:100%;transition:transform .12s}
+.chip:hover{transform:scale(1.02)}
+.chip b{display:block}
+.scroll-x{overflow-x:auto;padding-bottom:4px}
+/* lists */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:#fff;border-radius:14px;border:1px solid var(--line)}
+.search input{border:0;outline:0;flex:1;min-width:0;background:transparent}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{height:36px;padding:0 13px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lrow{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:#fff;box-shadow:var(--shadow);flex-wrap:wrap}
+.lrow+.lrow{margin-top:10px}
+.datebox{width:54px;text-align:center;flex:none;border-radius:14px;background:#f4f6f5;padding:6px 0}
+.datebox b{display:block;font-size:19px;font-weight:800;line-height:1.1}.datebox small{font-size:11px;color:var(--muted);font-weight:600}
+.lrow .info{flex:1 1 240px;min-width:0}
+.lrow .info b{display:block;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:14px}
+.empty .art{width:64px;height:64px;border-radius:22px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;margin:0 auto 12px}
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.5px;padding:4px 8px}
+.cday{min-height:112px;border-radius:16px;background:#f7f8f8;padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.cday.out{opacity:.45}.cday.today{background:#fff;box-shadow:inset 0 0 0 2px var(--pri)}
+.cday.add:hover{background:#eef3f1}
+.cday .n{font-size:13px;font-weight:700}
+.cev{font-size:11px;font-weight:600;padding:4px 7px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+/* team */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.strip i{height:22px;border-radius:7px;background:#eef1f0}
+/* personnel home */
+.wstrip{display:flex;gap:4px;background:#fff;border-radius:20px;padding:6px;box-shadow:var(--shadow)}
+.wd{flex:1;border-radius:16px;padding:9px 0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.wd b{font-size:15px;color:var(--ink)}.wd i{width:5px;height:5px;border-radius:50%}
+.wd.on{background:var(--pri);color:#d7ebe5}.wd.on b{color:#fff}
+.hero{background:var(--sky);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.hero .t{font-size:25px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.bigbtn{height:48px;border-radius:14px;background:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.slide{position:relative;height:56px;border-radius:18px;background:var(--pri);overflow:hidden;user-select:none;touch-action:none}
+.slide.off{background:#c9d3d0}
+.slide .lbl{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;padding-left:40px}
+.slide .knob{position:absolute;left:5px;top:5px;width:46px;height:46px;border-radius:14px;background:#fff;color:var(--pri);display:grid;place-items:center;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.slide .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.18);width:0}
+/* forms + modal */
+.modalbg{position:fixed;inset:0;background:rgba(31,42,46,.35);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
+.modalbg.show{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.modal{background:#fff;border-radius:26px;width:min(760px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden;animation:up .2s cubic-bezier(.2,.8,.2,1)}
+.modal.narrow{width:min(460px,100%)}
+.mhead{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}
+.mhead h2{margin:0;font-size:19px;font-weight:800;flex:1}
+.mbody{padding:6px 22px 18px;overflow:auto}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:6px}.f.full{grid-column:1/-1}
+.f label{font-size:13px;font-weight:700}
+.f input,.f select,.f textarea{height:46px;border-radius:13px;border:1px solid var(--line);padding:0 13px;background:#fbfcfc;outline:0;transition:border .15s,box-shadow .15s;width:100%}
+.f textarea{height:auto;min-height:84px;padding:11px 13px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--pri);box-shadow:0 0 0 4px #3b7a6d1f;background:#fff}
+.sec{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.6px;margin-top:6px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.pick{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:left;transition:all .12s}
+.pick:hover{border-color:#b9cdc6}
+.pick.on{border-color:var(--pri);background:var(--pri-soft)}
+.pick .nm{flex:1;min-width:0;font-weight:600;font-size:14px}
+.pick small{display:block;font-size:11px;font-weight:600}
+.alert{border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5}
+.map{height:200px;border-radius:16px;overflow:hidden;background:#eef1f0}.map iframe{width:100%;height:100%;border:0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:#f7f8f8;border-radius:14px;padding:10px 12px}.kv small{display:block;color:var(--muted);font-size:12px;font-weight:600}.kv b{font-size:14px;word-break:break-word}
+.tl{position:relative;padding-left:20px;margin-top:8px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tli{position:relative;padding:6px 0 12px}
+.tli:before{content:"";position:absolute;left:-19px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+table.t{width:100%;border-collapse:separate;border-spacing:0}
+.t th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+.t td{padding:12px;border-bottom:1px solid var(--line);font-size:14px}
+.t tbody tr:last-child td{border-bottom:0}
+/* toast + search */
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(420px,calc(100% - 32px))}
+.toast{background:var(--ink);color:#fff;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:up .2s}
+.toast.err{background:#8a2c2c}
+.sres{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:14px;text-align:left}
+.sres:hover,.sres.on{background:#f1f4f3}
+.skel{border-radius:20px;background:linear-gradient(90deg,#eceff0 0,#f6f7f7 40%,#eceff0 80%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* mobile */
+.bell{position:relative}
+.bell .badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#d9734e;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid #fff;animation:pop .3s}
+@keyframes pop{from{transform:scale(.4)}}
+.nitem{display:flex;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;align-items:flex-start}
+.nitem:hover{background:#f4f6f5}.nitem.unread{background:#f1f7f5}
+.waRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.waRow:last-child{border-bottom:0}
+.authwrap{display:grid;justify-items:center;padding:6vh 0 20px}
+.authcard{width:min(420px,100%);background:#fff;border-radius:28px;padding:30px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.authcard h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.otp{font-size:28px;letter-spacing:10px;text-align:center;font-weight:800}
+body.auth .top .nav,body.auth .topright,body.auth .mnav{display:none!important}
+.menuItem{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;text-align:left;font-weight:600}
+.menuItem:hover{background:#f4f6f5}
+.mnav{display:none}
+.only-m{display:none!important}
+.slide.off .lbl{color:var(--muted)}
+@media(max-width:760px){
+ .wrap{padding:16px 16px 110px}
+ .nav,.top .hide-m{display:none}
+ .hello h1{font-size:27px}.hello{margin-bottom:16px}
+ .fgrid,.kv{grid-template-columns:1fr}
+ .modalbg{align-items:flex-end;padding:0}
+ .modal{border-radius:26px 26px 0 0;max-height:92vh}
+ .cday{min-height:72px;padding:6px}.cev{font-size:10px;padding:3px 5px}
+ .mnav{display:flex;position:fixed;left:14px;right:14px;bottom:14px;height:66px;background:#fff;border-radius:24px;align-items:center;justify-content:space-around;box-shadow:0 10px 30px rgba(31,42,46,.12);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+ .mnav button{width:52px;height:48px;border-radius:16px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700}
+ .mnav button.active{background:var(--pri-soft);color:var(--pri)}
+ .mnav .fab{width:54px;height:54px;border-radius:18px;background:var(--pri);color:#fff}
+ .toasts{bottom:96px}
+ .only-m{display:inline-flex!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div class="brand"><div class="logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>Pelita Hati</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="topright">
+   <button class="iconbtn bell" id="bellBtn" aria-label="Notifikasi" onclick="openNotifs()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge" style="display:none"></span></button>
+   <button class="iconbtn" aria-label="Cari (Ctrl K)" onclick="openSearch()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+   <button class="btn hide-m adminOnly" style="display:none" onclick="openJobForm()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Jadwal baru</button>
+   <button class="av lg" id="avatar" title="Akun" aria-label="Menu akun" onclick="accountMenu()" style="background:var(--sky);color:var(--sky-ink);cursor:pointer">·</button>
+  </div>
+ </header>
+ <main id="content">
+  <div class="skel" style="height:90px;margin-bottom:20px"></div>
+  <div class="row"><div class="skel" style="flex:3 1 400px;height:220px"></div><div class="skel" style="flex:2 1 300px;height:220px"></div></div>
+  <div class="skel" style="height:240px;margin-top:20px"></div>
+ </main>
+</div>
+<nav class="mnav" id="mnav" aria-label="Navigasi utama"></nav>
+<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mhead"><h2 id="mtitle"></h2><button class="iconbtn" style="background:#f4f6f5" aria-label="Tutup" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="mbody" id="mbody"></div><div class="mfoot" id="mfoot"></div></div></div>
+<div class="modalbg" id="dlgbg"><div class="modal narrow" role="alertdialog" aria-modal="true"><div class="mhead"><h2 id="dtitle"></h2></div><div class="mbody" id="dbody"></div><div class="mfoot" id="dfoot"></div></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+/* ============ STATE & UTIL ============ */
+let state={user:null,people:[],jobs:[],customers:[],stats:{},today:'',page:'home',month:null,weekStart:null,jobFilter:'',jobQuery:'',editing:null,selectedPeople:[],accounts:[]};
+const $=id=>document.getElementById(id);
+const isAdmin=()=>state.user&&state.user.role==='Admin';
+/* Transport: di halaman Apps Script memakai google.script.run, di versi aplikasi (PWA) memakai fetch ke URL Web App. */
+const IS_GAS=!!(window.google&&google.script&&google.script.run);
+const LS={api:'jp-api',token:'jp-token',email:'jp-email'};
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const apiUrl=()=>lsGet(LS.api);
+function rawCall(fn,...args){
+ if(IS_GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e))))[fn](...args));
+ const url=apiUrl();if(!url)return Promise.reject(new Error('SERVER_NOT_SET'));
+ return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow',cache:'no-store'})
+  .then(r=>r.text().then(t=>{let j;try{j=JSON.parse(t)}catch(_){throw new Error('Server tidak memberi respons yang benar (HTTP '+r.status+'). Pastikan Code.gs terbaru sudah di-deploy dengan akses "Anyone".')}if(!j.ok)throw new Error(j.error||'Terjadi kesalahan di server.');return j.result}))
+  .catch(e=>{if(e instanceof TypeError)throw new Error(navigator.onLine===false?'Tidak ada koneksi internet.':'Tidak bisa terhubung ke server. Periksa URL Web App dan akses "Anyone".');throw e})}
+function call(name,...args){const had=lsGet(LS.token);return rawCall('api',had,name,args).catch(e=>{if(/AUTH_REQUIRED/.test(e.message)){lsSet(LS.token,'');showLogin(had?'Sesi berakhir. Silakan masuk lagi.':'');e.message='Silakan masuk lagi.'}throw e})}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const jsq=v=>esc(String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
+const ICON={
+ plus:'<path d="M12 5v14M5 12h14"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+ team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/>',
+ bld:'<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ task:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ nav:'<path d="m3 11 18-8-8 18-2-8-8-2z"/>',send:'<path d="m22 3-9.5 9.5M22 3l-6.5 18-3-8.5L4 9.5 22 3z"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ warn:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',play:'<path d="M7 4v16l13-8z"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>'
+};
+const ic=(n,sz)=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"'+(sz?' style="width:'+sz+'px;height:'+sz+'px"':'')+'>'+ICON[n]+'</svg>';
+/* dates (ISO yyyy-mm-dd, local) */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addDays=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return iso(d)};
+const mondayOf=s=>{const d=toDate(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
+const DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const fmt=(s,o)=>s?toDate(s).toLocaleDateString('id-ID',o||{day:'numeric',month:'short'}):'-';
+const fmtRange=j=>j.tanggalSelesai&&j.tanggalSelesai!==j.tanggalMulai?fmt(j.tanggalMulai)+' – '+fmt(j.tanggalSelesai):fmt(j.tanggalMulai,{weekday:'short',day:'numeric',month:'short'});
+const dayLabel=s=>{const t=state.today;if(s===t)return 'Hari ini';if(s===addDays(t,1))return 'Besok';if(s===addDays(t,-1))return 'Kemarin';return fmt(s,{weekday:'long',day:'numeric',month:'short'})};
+const daysBetween=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);
+const covers=(j,d)=>j.tanggalMulai<=d&&j.tanggalSelesai>=d;
+const active=j=>j.status!=='Batal';
+const open=j=>!['Selesai','Batal'].includes(j.status);
+/* look */
+const PASTEL=[['#e1ecf8','#2a5689'],['#ddf1ea','#23584a'],['#fbf1d3','#6e5200'],['#f3e6f7','#6e3383'],['#fcf0ea','#8a3f1d'],['#ece9fb','#463a96'],['#e5eef0','#34585f']];
+function colorOf(name){let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))>>>0;return PASTEL[h%PASTEL.length]}
+function avatar(name,cls,extra){const c=colorOf(name);return '<span class="av '+(cls||'')+'" title="'+esc(name)+'" style="background:'+c[0]+';color:'+c[1]+';'+(extra||'')+'">'+esc(String(name||'?').trim().charAt(0).toUpperCase())+'</span>'}
+const avatars=list=>'<span class="avs">'+(list||[]).slice(0,4).map(n=>avatar(n)).join('')+((list||[]).length>4?'<span class="av" style="background:#eef1f0;color:#4a5458">+'+(list.length-4)+'</span>':'')+'</span>';
+function typeOf(p){const s=String(p||'').toLowerCase();
+ if(s.includes('slo'))return {l:'SLO',bg:'#ece9fb',fg:'#463a96'};
+ if(s.includes('hipot'))return {l:'Hipot',bg:'#fbf1d3',fg:'#6e5200'};
+ if(s.includes('terminasi'))return {l:'Terminasi',bg:'#ddf1ea',fg:'#23584a'};
+ if(s.includes('energi'))return {l:'Energize',bg:'#fcf0ea',fg:'#8a3f1d'};
+ return {l:'Pekerjaan',bg:'#e1ecf8',fg:'#2a5689'}}
+function statusOf(j){
+ if(j.terlambat)return {l:'Perlu update',bg:'var(--warn)',fg:'var(--warn-ink)',dot:'var(--warn-dot)'};
+ return ({'Terjadwal':{l:'Terjadwal',bg:'var(--sky)',fg:'var(--sky-ink)',dot:'#7aa5d6'},'Dalam Proses':{l:'Dalam proses',bg:'var(--sun)',fg:'var(--sun-ink)',dot:'var(--sun-dot)'},'Ditunda':{l:'Ditunda',bg:'#eceff0',fg:'#4a5458',dot:'#9aa5a9'},'Selesai':{l:'Selesai',bg:'var(--ok)',fg:'var(--ok-ink)',dot:'var(--ok-dot)'},'Batal':{l:'Batal',bg:'var(--red)',fg:'var(--red-ink)',dot:'#c46d6d'}})[j.status]||{l:j.status,bg:'#eceff0',fg:'#4a5458',dot:'#9aa5a9'}}
+const pill=j=>{const s=statusOf(j);return '<span class="pill" style="background:'+s.bg+';color:'+s.fg+'"><span class="dot" style="background:'+s.dot+';width:7px;height:7px"></span>'+esc(s.l)+'</span>'};
+const tag=j=>{const t=typeOf(j.pekerjaan);return '<span class="tag" style="background:'+t.bg+';color:'+t.fg+'">'+t.l+'</span>'};
+const waUrl=n=>{const d=String(n||'').replace(/\D/g,'');return d?'https://wa.me/'+d:''};
+const waText=n=>{const d=String(n||'').replace(/\D/g,'');if(!d)return '-';return d.startsWith('62')?'+62 '+d.slice(2).replace(/(\d{3})(\d{4})(\d+)/,'$1-$2-$3'):d};
+const mapsUrl=j=>j.linkMaps||(j.alamat||j.lokasi?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(j.alamat||j.lokasi):'');
+const oddHour=t=>!!t&&(t<'05:00'||t>'21:00');
+const myName=()=>String(state.user&&state.user.personnelName||'').toLowerCase();
+const mine=j=>(j.personel||[]).some(n=>n.toLowerCase()===myName());
+const isPersonnel=()=>state.people.some(p=>p.nama.toLowerCase()===myName());
+function quickLinks(j,size){const s=size||34;let h='';const w=waUrl(j.noWA),m=mapsUrl(j);
+ if(w)h+='<a href="'+esc(w)+'" target="_blank" rel="noopener" aria-label="WhatsApp klien" onclick="event.stopPropagation()" class="mini" style="width:'+s+'px;height:'+s+'px;background:var(--ok);color:var(--ok-ink)">'+ic('wa',16)+'</a>';
+ if(m)h+='<a href="'+esc(m)+'" target="_blank" rel="noopener" aria-label="Buka Maps" onclick="event.stopPropagation()" class="mini" style="width:'+s+'px;height:'+s+'px;background:#f1f3f2;color:var(--ink)">'+ic('pin',16)+'</a>';
+ return h?'<span style="display:flex;gap:6px">'+h+'</span>':''}
+/* toast + dialogs */
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=ic(err?'warn':'check')+'<span>'+esc(msg)+'</span>';$('toasts').appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},err?5200:3000)}
+function dialog({title,body,ok='Lanjut',cancel='Batal',danger=false,input=null}){return new Promise(res=>{
+ $('dtitle').textContent=title;
+ $('dbody').innerHTML='<div class="small" style="color:var(--muted);line-height:1.6">'+body+'</div>'+(input?'<div class="f" style="margin-top:12px"><label for="dlgInput">'+esc(input.label)+'</label><textarea id="dlgInput" placeholder="'+esc(input.placeholder||'')+'"></textarea></div>':'');
+ $('dfoot').innerHTML='';
+ const c=document.createElement('button');c.className='btn ghost';c.textContent=cancel;
+ const o=document.createElement('button');o.className='btn '+(danger?'danger':'');o.textContent=ok;
+ const done=v=>{$('dlgbg').classList.remove('show');res(v)};
+ c.onclick=()=>done(input?null:false);
+ o.onclick=()=>{if(input){const v=$('dlgInput').value.trim();if(input.required&&!v){$('dlgInput').focus();return}done(v)}else done(true)};
+ $('dfoot').append(c,o);$('dlgbg').classList.add('show');setTimeout(()=>(input?$('dlgInput'):o).focus(),50)})}
+function openModal(title,body,foot,narrow){$('mtitle').textContent=title;$('mbody').innerHTML=body;$('mfoot').innerHTML=foot||'';$('mfoot').style.display=foot?'flex':'none';$('modal').classList.toggle('narrow',!!narrow);$('modalbg').classList.add('show');$('mbody').scrollTop=0}
+function closeModal(){$('modalbg').classList.remove('show')}
+async function busy(btn,fn){const t=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.textContent='Menyimpan…'}try{return await fn()}finally{if(btn){btn.disabled=false;btn.innerHTML=t}}}
+async function refresh(){const b=await call('getBootstrap');Object.assign(state,b);render();drawBell()}
+
+/* ============ NAV ============ */
+function pages(){const a=isAdmin(),p=[{id:'home',l:'Beranda',i:'home'}];
+ if(a&&isPersonnel())p.push({id:'mine',l:'Tugas Saya',i:'task'});
+ p.push({id:'calendar',l:'Kalender',i:'cal'},{id:'jobs',l:'Jadwal',i:'list'},{id:'team',l:'Tim',i:'team'});
+ if(a)p.push({id:'customers',l:'Pelanggan',i:'bld'},{id:'history',l:'Riwayat',i:'clock'},{id:'settings',l:'Pengaturan',i:'gear'});
+ return p}
+function renderNav(){
+ $('nav').innerHTML=pages().map(p=>'<button class="'+(state.page===p.id?'active':'')+'" onclick="go(\''+p.id+'\')">'+p.l+'</button>').join('');
+ const a=isAdmin();
+ const m=a?[['home','Beranda','home'],['calendar','Kalender','cal'],['fab'],['jobs','Jadwal','list'],['more','Lainnya','menu']]:[['home','Tugas','task'],['calendar','Kalender','cal'],['jobs','Jadwal','list'],['team','Tim','team']];
+ $('mnav').innerHTML=m.map(x=>x[0]==='fab'?'<button class="fab" aria-label="Jadwal baru" onclick="openJobForm()">'+ic('plus',24)+'</button>':'<button class="'+((state.page===x[0]||(x[0]==='more'&&['team','customers','history','settings','mine'].includes(state.page)))?'active':'')+'" onclick="'+(x[0]==='more'?'moreMenu()':'go(\''+x[0]+'\')')+'">'+ic(x[2],20)+x[1]+'</button>').join('')}
+function moreMenu(){openModal('Menu',pages().filter(p=>!['home','calendar','jobs'].includes(p.id)).map(p=>'<button class="sres" onclick="closeModal();go(\''+p.id+'\')"><span class="mini" style="background:var(--pri-soft);color:var(--pri)">'+ic(p.i)+'</span><b>'+p.l+'</b></button>').join(''),'',true)}
+function go(p){state.page=p;render();window.scrollTo({top:0,behavior:'smooth'})}
+function render(){renderNav();({home:isAdmin()?adminHome:myTasks,mine:myTasks,calendar:calendarPage,jobs:jobsPage,team:teamPage,customers:customersPage,history:historyPage,settings:settingsPage}[state.page]||adminHome)()}
+
+/* ============ INIT ============ */
+async function init(){
+ const q=new URLSearchParams(location.search);
+ if(q.get('api')){lsSet(LS.api,cleanApi(q.get('api')));}
+ state.launch={go:q.get('go')||'',job:q.get('job')||''};
+ if(!IS_GAS&&(q.get('api')||q.get('go')||q.get('job')))history.replaceState(null,'',location.pathname);
+ if(!IS_GAS&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){navigator.serviceWorker.register('sw.js').then(r=>state.swReg=r).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.openJob&&state.user)detail(e.data.openJob)})}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installEvt=e});
+ document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('auth'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}
+  else if(e.key==='Escape'){if($('dlgbg').classList.contains('show'))return;closeModal()}
+  else if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();openSearch()}
+ });
+ setInterval(()=>{if(state.user&&(document.visibilityState==='visible'||notifAllowed()))pollNotifs()},120000);
+ document.addEventListener('visibilitychange',()=>{if(state.user&&document.visibilityState==='visible')pollNotifs()});
+ if(!IS_GAS&&!apiUrl())return showServerSetup();
+ await boot()}
+async function boot(){
+ try{
+  const b=await call('getBootstrap');Object.assign(state,b);document.body.classList.remove('auth');
+  state.today=state.today||iso(new Date());state.month=toDate(state.today);state.weekStart=mondayOf(state.today);
+  $('avatar').textContent=(state.user.nama||'?').charAt(0).toUpperCase();$('avatar').title=state.user.nama+' · '+state.user.role;
+  document.querySelectorAll('.adminOnly').forEach(x=>x.style.display=isAdmin()?'':'none');
+  const L=state.launch||{};state.launch=null;
+  if(L&&L.go==='new'&&isAdmin()){render();openJobForm()}else{if(L&&L.go&&pages().some(p=>p.id===L.go))state.page=L.go;render()}
+  if(L&&L.job)setTimeout(()=>detail(L.job),100);
+  drawBell();
+ }catch(e){if(/masuk lagi|AUTH_REQUIRED/i.test(e.message))return;
+  $('content').innerHTML='<div class="card empty"><div class="art">'+ic('warn',28)+'</div><b style="color:var(--ink);font-size:16px">Aplikasi belum dapat diakses</b><p>'+esc(e.message)+'</p><p class="small">Pastikan akun Anda terdaftar di sheet AKUN dan berstatus Aktif.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="boot()">Coba lagi</button>'+(IS_GAS?'':'<button class="btn ghost" onclick="showServerSetup()">Ubah server</button>')+'<button class="btn ghost" onclick="logout()">Masuk dengan akun lain</button></div></div>'}}
+
+/* ============ LOGIN (kode email) ============ */
+const cleanApi=u=>String(u||'').trim().split(/[?#]/)[0].replace(/\/dev$/,'/exec');
+function authShell(inner){document.body.classList.add('auth');closeModal();$('content').innerHTML='<div class="authwrap"><div class="authcard">'+inner+'</div></div>'}
+function showServerSetup(){authShell('<div class="logo" style="width:48px;height:48px;border-radius:16px">'+ic('bell',22)+'</div><h1>Hubungkan server</h1><p class="small muted" style="margin:0">Tempel URL Web App Apps Script (berakhiran <b>/exec</b>). Biasanya Admin membagikan link yang sudah berisi alamat ini.</p><div class="f"><label for="srv">URL Web App</label><input id="srv" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(apiUrl())+'"></div><button class="btn" onclick="saveServer()">Simpan</button>');setTimeout(()=>$('srv').focus(),50)}
+function saveServer(){const u=cleanApi($('srv').value);if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){toast('URL harus URL Web App Apps Script yang berakhiran /exec.',true);return}lsSet(LS.api,u);showLogin()}
+function showLogin(msg){state.user=null;authShell('<div class="logo" style="width:48px;height:48px;border-radius:16px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div><h1>Masuk</h1><p class="small muted" style="margin:0">'+esc(msg||'Masukkan email yang terdaftar. Kami kirim kode 6 digit ke email tersebut.')+'</p>'+
+ '<form onsubmit="event.preventDefault();requestCode()" style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="lgE">Email</label><input id="lgE" type="email" autocomplete="email" required value="'+esc(lsGet(LS.email))+'" placeholder="nama@gmail.com"></div><button class="btn" id="lgB">Kirim kode</button></form>'+
+ (IS_GAS?'':'<button class="small muted" style="align-self:center;text-decoration:underline" onclick="showServerSetup()">Ubah server</button>'));setTimeout(()=>$('lgE').focus(),50)}
+async function requestCode(){const email=$('lgE').value.trim().toLowerCase();if(!email)return;
+ await busy($('lgB'),async()=>{try{const r=await rawCall('authRequestCode',email);lsSet(LS.email,email);showCode(email,r.message)}catch(e){toast(e.message,true)}})}
+function showCode(email,msg){authShell('<h1>Cek email Anda</h1><p class="small muted" style="margin:0">'+esc(msg)+'<br>Dikirim ke <b>'+esc(email)+'</b>.</p>'+
+ '<form onsubmit="event.preventDefault();verifyCode(\''+jsq(email)+'\')" style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="lgC">Kode 6 digit</label><input id="lgC" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required oninput="this.value=this.value.replace(/\\D/g,\'\');if(this.value.length===6)this.form.requestSubmit()"></div><button class="btn" id="lgV">Masuk</button></form>'+
+ '<div style="display:flex;justify-content:space-between;gap:10px"><button class="small muted" style="text-decoration:underline" onclick="showLogin()">Ganti email</button><button class="small muted" id="lgR" style="text-decoration:underline" disabled>Kirim ulang (60)</button></div>');
+ setTimeout(()=>$('lgC').focus(),50);let n=60;const t=setInterval(()=>{const b=$('lgR');if(!b){clearInterval(t);return}n--;if(n<=0){clearInterval(t);b.disabled=false;b.textContent='Kirim ulang kode';b.onclick=()=>{$('lgE')||showLogin();rawCall('authRequestCode',email).then(r=>{toast(r.message);showCode(email,r.message)}).catch(e=>toast(e.message,true))}}else b.textContent='Kirim ulang ('+n+')'},1000)}
+async function verifyCode(email){const code=$('lgC').value;if(code.length!==6)return;
+ await busy($('lgV'),async()=>{try{const r=await rawCall('authVerify',email,code,deviceName());lsSet(LS.token,r.token);toast('Selamat datang, '+r.nama.split(' ')[0]+'.');$('content').innerHTML='<div class="skel" style="height:300px"></div>';await boot()}catch(e){toast(e.message,true);$('lgC').value='';$('lgC').focus()}})}
+function deviceName(){const u=navigator.userAgent;const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Perangkat';const br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Browser';return os+' · '+br+(matchMedia('(display-mode: standalone)').matches?' (aplikasi)':'')}
+async function logout(){const t=lsGet(LS.token);lsSet(LS.token,'');if(t)rawCall('authLogout',t).catch(()=>{});if('setAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});showLogin('Anda sudah keluar. Masuk lagi dengan email terdaftar.')}
+
+/* ============ MENU AKUN, PASANG APLIKASI, NOTIFIKASI SISTEM ============ */
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const notifAllowed=()=>'Notification' in window&&Notification.permission==='granted';
+function accountMenu(){if(!state.user)return;const ios=/iPhone|iPad/.test(navigator.userAgent);
+ const items=[];
+ if(!IS_GAS&&!isStandalone())items.push(state.installEvt?'<button class="menuItem" onclick="installApp()">'+ic('plus')+'Pasang aplikasi di perangkat ini</button>':'<div class="alert" style="background:#f4f6f5">'+ic('plus',16)+' <b>Pasang aplikasi:</b> '+(ios?'di Safari tekan tombol Bagikan lalu <b>Tambah ke Layar Utama</b>.':'buka menu browser (⋮) lalu pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.')+'</div>');
+ if(!IS_GAS&&'Notification' in window&&!notifAllowed())items.push('<button class="menuItem" onclick="askNotif()">'+ic('bell')+'Izinkan notifikasi di perangkat ini</button>');
+ if(isAdmin()&&!IS_GAS)items.push('<button class="menuItem" onclick="copyInvite()">'+ic('send')+'Salin link aplikasi untuk tim</button>');
+ if(!IS_GAS)items.push('<button class="menuItem" onclick="showDevices()">'+ic('team')+'Perangkat yang masuk</button>');
+ items.push('<button class="menuItem" style="color:#963a2f" onclick="logout()">'+ic('arrow')+'Keluar</button>');
+ openModal('Akun','<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+avatar(state.user.nama,'lg')+'<div><b>'+esc(state.user.nama)+'</b><div class="small muted">'+esc(state.user.email)+' · '+esc(state.user.role)+'</div></div></div>'+items.join(''),'',true)}
+async function installApp(){const e=state.installEvt;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>({}));state.installEvt=null;closeModal();if(r.outcome==='accepted')toast('Aplikasi dipasang.')}
+async function askNotif(){try{const p=await Notification.requestPermission();closeModal();toast(p==='granted'?'Notifikasi diizinkan. Notifikasi baru akan muncul selama aplikasi terbuka atau berjalan di latar.':'Notifikasi tidak diizinkan.',p!=='granted')}catch(e){toast(e.message,true)}}
+function inviteLink(){return location.origin+location.pathname+'?api='+encodeURIComponent(apiUrl())}
+async function copyInvite(){const l=inviteLink();try{await navigator.clipboard.writeText(l);toast('Link disalin. Bagikan ke tim lewat WhatsApp.')}catch(e){openModal('Link aplikasi','<p class="small muted">Salin link ini dan bagikan ke tim:</p><textarea style="width:100%;height:110px;border-radius:12px;border:1px solid var(--line);padding:10px">'+esc(l)+'</textarea>','',true)}}
+async function showDevices(){openModal('Perangkat yang masuk','<div id="devBox"><div class="skel" style="height:120px"></div></div>','<button class="btn ghost" onclick="logoutOthers(this)">Keluarkan perangkat lain</button>',true);
+ try{const l=await call('getMySessions');$('devBox').innerHTML=l.map(d=>'<div class="waRow"><span class="mini" style="background:var(--pri-soft);color:var(--pri)">'+ic('team',16)+'</span><div style="flex:1"><b style="font-size:14px">'+esc(d.device)+'</b><div class="small muted">Masuk '+esc(d.created)+'</div></div></div>').join('')||'<div class="empty">Tidak ada data.</div>'}catch(e){$('devBox').textContent=e.message}}
+async function logoutOthers(btn){await busy(btn,async()=>{try{toast((await call('logoutOtherSessions',lsGet(LS.token))).message);closeModal()}catch(e){toast(e.message,true)}})}
+function systemNotify(it){if(!notifAllowed()||document.visibilityState==='visible')return;const opt={body:it.isi,tag:it.id,icon:'icons/icon-192.png',badge:'icons/badge-72.png',data:{job:it.jobId}};
+ if(state.swReg&&state.swReg.showNotification)state.swReg.showNotification(it.judul,opt).catch(()=>{});else try{new Notification(it.judul,opt)}catch(e){}}
+
+/* ============ HOME (ADMIN) ============ */
+function greet(){const h=Number((state.serverTime||'').slice(11,13)||new Date().getHours());return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'}
+function weekStats(){const ws=mondayOf(state.today),we=addDays(ws,6);const w=state.jobs.filter(j=>active(j)&&j.tanggalMulai<=we&&j.tanggalSelesai>=ws);
+ return {all:w.length,done:w.filter(j=>j.status==='Selesai').length,late:w.filter(j=>j.terlambat).length,plan:w.filter(j=>!j.terlambat&&['Terjadwal','Dalam Proses','Ditunda'].includes(j.status)).length}}
+function ringSvg(done,all){const r=26,c=2*Math.PI*r,v=all?done/all*c:0;
+ return '<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="'+done+' dari '+all+' selesai"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#eef1f0" stroke-width="8"/><circle class="v" cx="32" cy="32" r="'+r+'" fill="none" stroke="var(--ok-dot)" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 '+c+'" data-to="'+v+' '+c+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2a2e">'+done+'/'+all+'</text></svg>'}
+function animateRings(){requestAnimationFrame(()=>document.querySelectorAll('circle.v[data-to]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.to)))}
+function nextDay(){const t=state.today;const todays=state.jobs.filter(j=>open(j)&&covers(j,t)&&!j.terlambat);if(todays.length)return {date:t,jobs:todays};
+ const fut=state.jobs.filter(j=>open(j)&&j.tanggalMulai>t).sort((a,b)=>(a.tanggalMulai+a.jamMulai).localeCompare(b.tanggalMulai+b.jamMulai));
+ if(!fut.length)return null;const d=fut[0].tanggalMulai;return {date:d,jobs:fut.filter(j=>j.tanggalMulai===d)}}
+function checks(){const out=[];const t=state.today;
+ state.jobs.filter(j=>j.terlambat).forEach(j=>out.push({j,kind:'late',bg:'var(--warn)',dot:'var(--warn-dot)',t:j.pekerjaan,s:(j.status==='Dalam Proses'?'Masih dalam proses':'Belum ditandai selesai')+' · '+dayLabel(j.tanggalSelesai).toLowerCase(),btn:'Selesaikan',act:"completeJob('"+jsq(j.id)+"')",dark:true}));
+ const up=state.jobs.filter(j=>open(j)&&j.tanggalSelesai>=t);
+ up.filter(j=>oddHour(j.jamMulai)||oddHour(j.jamSelesai)).forEach(j=>out.push({j,kind:'hour',bg:'#fcf6e6',dot:'var(--sun-dot)',t:j.pekerjaan,s:'Jam '+j.jamMulai+'–'+j.jamSelesai+', di luar jam kerja. Benar?',btn:'Cek',act:"editJob('"+jsq(j.id)+"')"}));
+ up.filter(j=>!(j.personel||[]).length).forEach(j=>out.push({j,kind:'nobody',bg:'#fcf6e6',dot:'var(--sun-dot)',t:j.pekerjaan,s:'Belum ada personel ditugaskan',btn:'Atur',act:"editJob('"+jsq(j.id)+"')"}));
+ const seen=new Set();up.forEach(a=>up.forEach(b=>{if(a.id>=b.id)return;if(!(a.tanggalMulai<=b.tanggalSelesai&&b.tanggalMulai<=a.tanggalSelesai&&a.jamMulai<b.jamSelesai&&b.jamMulai<a.jamSelesai))return;
+  const both=a.personel.filter(n=>b.personel.some(m=>m.toLowerCase()===n.toLowerCase()));if(!both.length||seen.has(a.id+b.id))return;seen.add(a.id+b.id);
+  out.push({j:a,kind:'clash',bg:'var(--red)',dot:'#c46d6d',t:both.join(', ')+' bentrok',s:a.id+' dan '+b.id+' di waktu yang sama',btn:'Atur',act:"editJob('"+jsq(a.id)+"')"})}));
+ return out}
+function adminHome(){
+ const ws=weekStats(),nd=nextDay(),t=state.today,todayN=state.jobs.filter(j=>open(j)&&covers(j,t)).length;
+ const tomorrow=addDays(t,1),busyTomorrow=new Set(state.jobs.filter(j=>open(j)&&covers(j,tomorrow)).flatMap(j=>j.personel.map(n=>n.toLowerCase())));
+ const free=state.people.filter(p=>!busyTomorrow.has(p.nama.toLowerCase()));
+ let sub=todayN?'Hari ini <b style="color:var(--ink)">'+todayN+' pekerjaan</b> berjalan.':'Hari ini tenang.';
+ if(nd&&nd.date!==t)sub+=' '+dayLabel(nd.date)+' <b style="color:var(--ink)">'+nd.jobs.length+' tim berangkat</b>.';
+ const ck=checks();
+ $('content').innerHTML=
+ '<section class="hello"><div style="flex:1 1 420px"><div class="small muted" style="font-weight:600">'+fmt(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div><h1>'+greet()+', '+esc(state.user.nama.split(' ')[0])+'<span class="sun"></span></h1><p>'+sub+'</p></div>'+
+ '<div class="ring">'+ringSvg(ws.done,ws.all)+'<div><div style="font-weight:700">Minggu ini</div><div class="small muted">'+ws.done+' selesai · '+ws.plan+' terjadwal'+(ws.late?' · '+ws.late+' perlu update':'')+'</div></div></div></section>'+
+ '<div class="row" style="margin-bottom:20px">'+
+ '<section class="card" style="flex:3 1 520px;background:var(--sky);box-shadow:none;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="h2">'+(nd?(nd.date===t?'Berjalan hari ini':'Berangkat '+dayLabel(nd.date).toLowerCase()):'Belum ada jadwal')+'</h2>'+(nd?'<span class="pill" style="background:#fff;color:var(--sky-ink)">'+fmt(nd.date,{weekday:'long',day:'numeric',month:'short'})+'</span>':'')+'</div>'+
+ (nd?'<div class="grid2">'+nd.jobs.map(jobCard).join('')+'</div>':'<div class="empty" style="background:#fff;border-radius:20px"><div class="art">'+ic('cal',28)+'</div>Belum ada pekerjaan mendatang.<br><button class="btn sm" style="margin-top:12px" onclick="openJobForm()">'+ic('plus')+'Buat jadwal</button></div>')+'</section>'+
+ '<section class="card" style="flex:2 1 340px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Perlu dicek'+(ck.length?' <span class="pill" style="background:var(--warn);color:var(--warn-ink);margin-left:6px">'+ck.length+'</span>':'')+'</h2>'+
+ ck.slice(0,4).map(c=>'<div class="check" style="background:'+c.bg+'"><span class="dot" style="background:'+c.dot+';box-shadow:0 0 0 5px rgba(255,255,255,.7)"></span><div class="info"><b>'+esc(c.t)+'</b><span class="small muted">'+esc(c.s)+'</span></div><button class="btn sm '+(c.dark?'dark':'ghost')+'" onclick="'+c.act+'">'+c.btn+'</button></div>').join('')+
+ (ck.length>4?'<button class="btn sm ghost" onclick="go(\'jobs\')">Lihat '+(ck.length-4)+' lainnya</button>':'')+
+ '<div class="small muted" style="margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:4px">'+ic('check')+(ck.length?'Sisanya aman.':'Semua aman, tidak ada yang perlu dicek.')+'</div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px"><button class="btn sm ghost" onclick="briefing(\''+tomorrow+'\')">'+ic('send')+'Kirim briefing besok</button><button class="btn sm ghost" onclick="pickDuplicate()">'+ic('copy')+'Duplikat jadwal</button></div></section></div>'+
+ '<section class="card" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h2 class="h2" style="flex:1">'+weekTitle()+'</h2>'+
+ '<span class="small muted" style="display:flex;align-items:center;gap:8px">Tersedia besok: '+(free.length?avatars(free.map(p=>p.nama))+' '+esc(free.slice(0,2).map(p=>p.nama.split(' ')[0]).join(', '))+(free.length>2?' +'+(free.length-2):''):'tidak ada')+'</span>'+
+ '<span style="display:flex;gap:6px"><button class="iconbtn" style="width:38px;height:38px;background:#f4f6f5" aria-label="Minggu sebelumnya" onclick="shiftWeek(-7)">'+ic('left')+'</button><button class="iconbtn" style="width:38px;height:38px;background:#f4f6f5" aria-label="Minggu berikutnya" onclick="shiftWeek(7)">'+ic('right')+'</button></span></div>'+
+ '<div class="scroll-x">'+weekBoard()+'</div></section>';
+ animateRings()}
+function weekTitle(){const ws=state.weekStart;return ws===mondayOf(state.today)?'Minggu ini':ws===addDays(mondayOf(state.today),7)?'Minggu depan':fmt(ws)+' – '+fmt(addDays(ws,6))}
+function shiftWeek(n){state.weekStart=addDays(state.weekStart,n);adminHome()}
+function weekBoard(){let h='<div class="week">';for(let i=0;i<7;i++){const d=addDays(state.weekStart,i),list=state.jobs.filter(j=>active(j)&&covers(j,d)),isT=d===state.today;
+ h+='<div class="col'+(isT?' today':'')+'"><div class="dh"'+(isT?' style="color:var(--pri);font-weight:700"':'')+'>'+DOW[toDate(d).getDay()]+'<b'+(isT?' style="color:var(--pri)"':'')+'>'+toDate(d).getDate()+'</b>'+(isT?' · Hari ini':'')+'</div>'+
+ (list.length?list.map(j=>{const t=typeOf(j.pekerjaan),n=daysBetween(j.tanggalMulai,d)+1,tot=daysBetween(j.tanggalMulai,j.tanggalSelesai)+1;
+  const sub=tot>1?'hari ke-'+n+' dari '+tot:(j.alamat||j.lokasi||j.pelanggan||'');
+  return '<button class="chip" style="background:'+(j.terlambat?'var(--warn)':t.bg)+';color:'+(j.terlambat?'var(--warn-ink)':t.fg)+'" onclick="detail(\''+jsq(j.id)+'\')"><b>'+esc(j.pekerjaan)+(j.status==='Selesai'?' ✓':'')+'</b>'+esc(sub)+'</button>'}).join('')
+  :(isT?'<div style="margin:auto;text-align:center;font-size:12px;color:var(--muted)"><span style="color:var(--sun-dot);display:block;margin-bottom:4px">'+ic('sun',26)+'</span>Tidak ada jadwal</div>':isAdmin()?'<button class="small muted" style="margin:auto;opacity:.6" onclick="openJobForm({tanggalMulai:\''+d+'\',tanggalSelesai:\''+d+'\'})" aria-label="Tambah jadwal '+fmt(d)+'">'+ic('plus')+'</button>':''))+'</div>'}
+ return h+'</div>'}
+function jobCard(j){return '<div class="jobcard" role="button" tabindex="0" onclick="detail(\''+jsq(j.id)+'\')" onkeydown="if(event.key===\'Enter\')detail(\''+jsq(j.id)+'\')"><div style="display:flex;gap:6px;align-items:center;justify-content:space-between">'+tag(j)+'<span class="small muted" style="font-weight:600">'+esc(j.id)+'</span></div>'+
+ '<div><div class="t">'+esc(j.pekerjaan)+'</div><div class="small muted" style="margin-top:3px">'+esc(j.pelanggan||'-')+' · '+esc(j.jamMulai)+(j.tanggalSelesai!==j.tanggalMulai?' · '+(daysBetween(j.tanggalMulai,j.tanggalSelesai)+1)+' hari':'')+'</div></div>'+
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+(j.personel.length?avatars(j.personel):'<span class="small" style="color:var(--warn-ink)">Belum ada personel</span>')+quickLinks(j)+'</div></div>'}
+
+/* ============ MY TASKS (PERSONNEL) ============ */
+function myTasks(){
+ const t=state.today,ws=mondayOf(t),my=state.jobs.filter(j=>active(j)&&(isAdmin()?mine(j):true));
+ const cur=my.filter(j=>j.status==='Dalam Proses').sort((a,b)=>a.tanggalMulai.localeCompare(b.tanggalMulai))[0];
+ const next=cur||my.filter(j=>j.status==='Terjadwal'&&j.tanggalSelesai>=t&&!j.terlambat).sort((a,b)=>(a.tanggalMulai+a.jamMulai).localeCompare(b.tanggalMulai+b.jamMulai))[0];
+ const late=my.filter(j=>j.terlambat&&j!==cur);
+ const later=my.filter(j=>open(j)&&!j.terlambat&&j!==next&&j.tanggalSelesai>=t).sort((a,b)=>a.tanggalMulai.localeCompare(b.tanggalMulai));
+ const done=my.filter(j=>j.status==='Selesai').sort((a,b)=>b.tanggalMulai.localeCompare(a.tanggalMulai)).slice(0,3);
+ const sum=next?(next===cur?'Anda sedang bertugas.':dayLabel(next.tanggalMulai)+' berangkat ke <b style="color:var(--ink)">'+esc(next.alamat||next.pelanggan||next.pekerjaan)+'</b>.'):'Belum ada tugas mendatang.';
+ let strip='<div class="wstrip">';for(let i=0;i<7;i++){const d=addDays(ws,i),has=my.filter(j=>covers(j,d));const c=has.some(j=>j.terlambat)?'var(--warn-dot)':has.some(j=>j.status==='Selesai')&&has.every(j=>j.status==='Selesai')?'var(--ok-dot)':has.length?'#8f84d8':'transparent';
+  strip+='<div class="wd'+(d===t?' on':'')+'"><span>'+DOW[toDate(d).getDay()]+'</span><b>'+toDate(d).getDate()+'</b><i style="background:'+(d===t&&has.length?'#fff':c)+'"></i></div>'}
+ strip+='</div>';
+ $('content').innerHTML='<div style="max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px">'+
+ '<section class="hello" style="margin:0"><div><div class="small muted" style="font-weight:600">'+fmt(t,{weekday:'long',day:'numeric',month:'short'})+'</div><h1>Halo, '+esc(state.user.nama.split(' ')[0])+'</h1><p>'+sum+'</p></div></section>'+strip+
+ (next?heroCard(next):'<div class="card empty"><div class="art">'+ic('sun',28)+'</div>Tidak ada tugas. Nikmati harinya.</div>')+
+ (state.calendarInvites!==false&&!localStorage.getItem('phTipCal')?'<div class="check" id="calTip" style="background:var(--lav);color:var(--lav-ink)"><span class="mini" style="background:#fff">'+ic('bell',16)+'</span><div class="info"><b>Dapat notifikasi di HP</b><span class="small">Jadwal Anda otomatis masuk Google Calendar ('+esc(state.user.email)+'). Pasang aplikasi Google Calendar dan aktifkan notifikasinya.</span></div><button class="btn sm ghost" onclick="localStorage.setItem(\'phTipCal\',1);$(\'calTip\').remove()">Oke</button></div>':'')+
+ (late.length?'<h2 class="h2" style="margin-top:4px">Perlu diperbarui</h2>'+late.map(j=>'<div class="check" style="background:#fff;box-shadow:var(--shadow)"><span class="dot" style="background:var(--warn-dot);margin-left:4px;box-shadow:0 0 0 5px var(--warn)"></span><div class="info" onclick="detail(\''+jsq(j.id)+'\')" style="cursor:pointer"><b>'+esc(j.pekerjaan)+'</b><span class="small muted">'+esc(dayLabel(j.tanggalSelesai))+' · belum selesai</span></div><button class="btn sm dark" onclick="completeJob(\''+jsq(j.id)+'\')">Selesai</button></div>').join(''):'')+
+ (later.length?'<h2 class="h2" style="margin-top:4px">Berikutnya</h2>'+later.map(listRow).join(''):'')+
+ (done.length?'<h2 class="h2" style="margin-top:4px">Baru selesai</h2>'+done.map(j=>'<div class="small muted" style="display:flex;gap:10px;align-items:center;padding:0 6px"><span style="color:var(--ok-dot)">'+ic('check')+'</span><span style="flex:1"><b style="color:var(--ink)">'+esc(j.pekerjaan)+'</b> · '+esc(j.alamat||j.pelanggan||'')+'</span>'+fmt(j.tanggalMulai)+'</div>').join(''):'')+
+ '</div>';
+ const sl=document.querySelector('.slide:not(.off)');if(sl)bindSlide(sl)}
+function heroCard(j){const t=state.today,canStart=j.status==='Terjadwal'&&j.tanggalMulai<=t,rest=j.personel.filter(n=>n.toLowerCase()!==myName()),pic=(j.personel[0]||'').toLowerCase()===myName();
+ const w=waUrl(j.noWA),m=mapsUrl(j);
+ return '<article class="hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill" style="background:#fff;color:var(--sky-ink)">'+(j.status==='Dalam Proses'?'Sedang berjalan':esc(dayLabel(j.tanggalMulai)))+(pic?' · Anda PIC':'')+'</span>'+tag(j)+'</div>'+
+ '<div onclick="detail(\''+jsq(j.id)+'\')" style="cursor:pointer"><div class="t">'+esc(j.pekerjaan)+'</div><div class="small" style="color:#4f5d62;margin-top:4px">'+esc(fmtRange(j))+' · '+esc(j.jamMulai)+'–'+esc(j.jamSelesai)+' · '+esc(j.pelanggan||'')+'</div></div>'+
+ (rest.length?'<div class="small" style="display:flex;align-items:center;gap:8px;color:#4f5d62">'+avatars(rest)+'dengan '+esc(rest.map(n=>n.split(' ')[0]).join(' & '))+'</div>':'')+
+ (j.keterangan?'<div style="background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;color:#4f5d62">'+esc(j.keterangan)+'</div>':'')+
+ '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+(w?'<a class="bigbtn" style="color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener">'+ic('wa',20)+'WA Klien</a>':'<span class="bigbtn" style="color:var(--soft)">WA belum ada</span>')+(m?'<a class="bigbtn" href="'+esc(m)+'" target="_blank" rel="noopener">'+ic('nav',20)+'Rute</a>':'<span class="bigbtn" style="color:var(--soft)">Alamat belum ada</span>')+'</div>'+
+ (j.status==='Dalam Proses'?'<button class="btn dark" style="height:54px;border-radius:18px" onclick="completeJob(\''+jsq(j.id)+'\')">'+ic('check',20)+'Tandai selesai</button>'
+  :'<div class="slide'+(canStart?'':' off')+'" data-id="'+esc(j.id)+'"><div class="fill"></div><div class="lbl">'+(canStart?'Geser untuk mulai':'Bisa dimulai '+esc(dayLabel(j.tanggalMulai).toLowerCase()))+'</div><div class="knob" style="color:'+(canStart?'var(--pri)':'var(--soft)')+'">'+ic('arrow',20)+'</div></div>')+'</article>'}
+function bindSlide(el){const k=el.querySelector('.knob'),f=el.querySelector('.fill');let x0=null,max=0;
+ const set=x=>{k.style.left=(5+x)+'px';f.style.width=(x+46)+'px'};
+ k.addEventListener('pointerdown',e=>{x0=e.clientX;max=el.clientWidth-56;k.setPointerCapture(e.pointerId);k.style.transition=f.style.transition='none'});
+ k.addEventListener('pointermove',e=>{if(x0===null)return;set(Math.max(0,Math.min(max,e.clientX-x0)))});
+ const end=async e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;
+  if(dx>=max*.85){set(max);el.querySelector('.lbl').textContent='Memulai…';try{const r=await call('updateJobStatus',el.dataset.id,'Dalam Proses','Dimulai lewat aplikasi');toast(r.message);await refresh()}catch(err){toast(err.message,true);reset()}}
+  else reset()};
+ const reset=()=>{k.style.transition='left .25s';f.style.transition='width .25s';set(0)};
+ k.addEventListener('pointerup',end);k.addEventListener('pointercancel',reset)}
+
+/* ============ JOBS LIST ============ */
+function listRow(j){const s=state.today,admin=isAdmin(),can=admin||mine(j);
+ let acts='';
+ if(can&&open(j)&&j.status!=='Dalam Proses'&&j.tanggalMulai<=s)acts+='<button class="btn sm ghost" onclick="event.stopPropagation();startJob(\''+jsq(j.id)+'\')">'+ic('play',14)+'Mulai</button>';
+ if(can&&(j.status==='Dalam Proses'||j.terlambat))acts+='<button class="btn sm dark" onclick="event.stopPropagation();completeJob(\''+jsq(j.id)+'\')">Selesai</button>';
+ if(admin)acts+='<button class="btn sm ghost" aria-label="Edit" onclick="event.stopPropagation();editJob(\''+jsq(j.id)+'\')">'+ic('edit',15)+'</button>';
+ return '<div class="lrow" role="button" tabindex="0" style="cursor:pointer" onclick="detail(\''+jsq(j.id)+'\')" onkeydown="if(event.key===\'Enter\')detail(\''+jsq(j.id)+'\')"><div class="datebox"><b>'+toDate(j.tanggalMulai).getDate()+'</b><small>'+fmt(j.tanggalMulai,{month:'short'})+'</small></div>'+
+ '<div class="info"><b>'+esc(j.pekerjaan)+'</b><span class="small muted">'+esc(j.id)+' · '+esc(j.pelanggan||'-')+' · '+esc(fmtRange(j))+', '+esc(j.jamMulai)+'</span></div>'+
+ (j.personel.length?avatars(j.personel):'')+pill(j)+quickLinks(j)+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>'}
+function jobsPage(){
+ const F=[['','Semua'],['open','Aktif'],['late','Perlu update'],['Terjadwal','Terjadwal'],['Dalam Proses','Dalam proses'],['Ditunda','Ditunda'],['Selesai','Selesai'],['Batal','Batal']];
+ $('content').innerHTML='<section class="hello"><div style="flex:1"><h1>'+(isAdmin()?'Semua jadwal':'Jadwal saya')+'</h1><p>'+state.jobs.length+' jadwal tercatat.</p></div>'+(isAdmin()?'<button class="btn only-m" onclick="openJobForm()">'+ic('plus')+'Jadwal baru</button>':'')+'</section>'+
+ '<div class="toolbar"><label class="search">'+ic('search')+'<input id="q" type="search" placeholder="Cari ID, pekerjaan, pelanggan, personel…" value="'+esc(state.jobQuery)+'" oninput="state.jobQuery=this.value;drawJobs()" aria-label="Cari jadwal"></label></div>'+
+ '<div class="fchips" style="margin-bottom:16px">'+F.map(f=>'<button class="fchip'+(state.jobFilter===f[0]?' on':'')+'" onclick="state.jobFilter=\''+f[0]+'\';jobsPage()">'+f[1]+'</button>').join('')+'</div><div id="jobRows"></div>';
+ drawJobs()}
+function drawJobs(){const q=state.jobQuery.toLowerCase(),f=state.jobFilter,t=state.today;
+ let arr=state.jobs.filter(j=>(!f||(f==='open'?open(j):f==='late'?j.terlambat:j.status===f))&&[j.id,j.pekerjaan,j.pelanggan,j.alamat,...j.personel].join(' ').toLowerCase().includes(q));
+ const up=arr.filter(j=>j.tanggalSelesai>=t||j.terlambat).sort((a,b)=>(a.tanggalMulai+a.jamMulai).localeCompare(b.tanggalMulai+b.jamMulai));
+ const past=arr.filter(j=>!up.includes(j)).sort((a,b)=>b.tanggalMulai.localeCompare(a.tanggalMulai));
+ $('jobRows').innerHTML=arr.length?(up.length?'<div class="small muted" style="font-weight:700;margin:0 4px 10px">MENDATANG & BERJALAN</div>'+up.map(listRow).join(''):'')+(past.length?'<div class="small muted" style="font-weight:700;margin:22px 4px 10px">SEBELUMNYA</div>'+past.map(listRow).join(''):''):'<div class="card empty"><div class="art">'+ic('search',26)+'</div>Tidak ada jadwal yang cocok.</div>'}
+
+/* ============ CALENDAR ============ */
+function calendarPage(){const m=state.month,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));
+ let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=iso(d),ev=state.jobs.filter(j=>active(j)&&covers(j,s)),inM=d.getMonth()===mo;
+  if(i===35&&!inM)break;
+  cells+='<div class="cday'+(inM?'':' out')+(s===state.today?' today':'')+(isAdmin()?' add':'')+'" '+(isAdmin()?'onclick="openJobForm({tanggalMulai:\''+s+'\',tanggalSelesai:\''+s+'\'})"':'')+'><span class="n"'+(s===state.today?' style="color:var(--pri)"':'')+'>'+d.getDate()+'</span>'+
+  ev.slice(0,3).map(j=>{const t=typeOf(j.pekerjaan);return '<button class="cev" title="'+esc(j.pekerjaan+' · '+(j.pelanggan||''))+'" style="background:'+(j.terlambat?'var(--warn)':t.bg)+';color:'+(j.terlambat?'var(--warn-ink)':t.fg)+'" onclick="event.stopPropagation();detail(\''+jsq(j.id)+'\')">'+(j.status==='Selesai'?'✓ ':'')+esc(j.pekerjaan)+'</button>'}).join('')+(ev.length>3?'<span class="small muted" style="font-size:11px">+'+(ev.length-3)+' lagi</span>':'')+'</div>'}
+ $('content').innerHTML='<section class="hello"><div style="flex:1"><h1>Kalender</h1><p>'+(isAdmin()?'Klik tanggal kosong untuk membuat jadwal.':'Jadwal penugasan Anda.')+'</p></div></section><section class="card"><div class="calhead"><button class="iconbtn" style="background:#f4f6f5" aria-label="Bulan sebelumnya" onclick="shiftMonth(-1)">'+ic('left')+'</button><button class="iconbtn" style="background:#f4f6f5" aria-label="Bulan berikutnya" onclick="shiftMonth(1)">'+ic('right')+'</button><h2 class="h2" style="margin-left:6px;text-transform:capitalize">'+m.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</h2><button class="btn sm ghost" style="margin-left:auto" onclick="state.month=toDate(state.today);calendarPage()">Hari ini</button></div>'+
+ '<div class="scroll-x"><div style="min-width:620px"><div class="calgrid" style="margin-bottom:6px">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<div class="dow">'+x+'</div>').join('')+'</div><div class="calgrid">'+cells+'</div></div></div>'+
+ '<div class="small muted" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px">'+['SLO','Hipot','Terminasi','Energize','Pekerjaan'].map(l=>{const t=typeOf(l==='Pekerjaan'?'':l);return '<span style="display:inline-flex;gap:6px;align-items:center"><span class="dot" style="background:'+t.fg+'"></span>'+(l==='Pekerjaan'?'Lainnya':l)+'</span>'}).join('')+'<span style="display:inline-flex;gap:6px;align-items:center"><span class="dot" style="background:var(--warn-dot)"></span>Perlu update</span></div></section>'}
+function shiftMonth(n){state.month=new Date(state.month.getFullYear(),state.month.getMonth()+n,1);calendarPage()}
+
+/* ============ DETAIL ============ */
+async function detail(id){const j=state.jobs.find(x=>x.id===id);if(!j)return;
+ const admin=isAdmin(),can=admin||mine(j),w=waUrl(j.noWA),m=mapsUrl(j);
+ const kv=[['Pelanggan',j.pelanggan||'-'],['Tanggal',fmtRange(j)],['Waktu',j.jamMulai+' – '+j.jamSelesai+' WIB'],['WhatsApp klien',waText(j.noWA)],['Alamat',j.alamat||j.lokasi||'-'],['Keterangan',j.keterangan||'-']];
+ let foot='';
+ if(admin)foot+='<button class="btn ghost" onclick="deleteJob(\''+jsq(j.id)+'\')" style="color:#963a2f;margin-right:auto">'+ic('trash',16)+'Hapus</button><button class="btn ghost" onclick="closeModal();duplicateJob(\''+jsq(j.id)+'\')">'+ic('copy',16)+'Duplikat</button><button class="btn ghost" onclick="closeModal();editJob(\''+jsq(j.id)+'\')">'+ic('edit',16)+'Edit</button>';
+ if(can&&open(j)&&j.status!=='Dalam Proses'&&j.tanggalMulai<=state.today)foot+='<button class="btn" onclick="closeModal();startJob(\''+jsq(j.id)+'\')">'+ic('play',14)+'Mulai</button>';
+ if(can&&(j.status==='Dalam Proses'||j.terlambat))foot+='<button class="btn dark" onclick="closeModal();completeJob(\''+jsq(j.id)+'\')">'+ic('check',16)+'Tandai selesai</button>';
+ openModal(j.id,
+ '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'+tag(j)+pill(j)+'</div><div style="font-size:24px;font-weight:800;letter-spacing:-.5px;margin-bottom:14px">'+esc(j.pekerjaan)+'</div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'+(w?'<a class="btn sm ghost" style="color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener">'+ic('wa',16)+'WhatsApp klien</a>':'')+(m?'<a class="btn sm ghost" href="'+esc(m)+'" target="_blank" rel="noopener">'+ic('pin',16)+'Buka Maps</a>':'')+'</div>'+
+ '<div class="kv">'+kv.map(r=>'<div><small>'+r[0]+'</small><b>'+esc(r[1])+'</b></div>').join('')+'</div>'+
+ '<div class="sec" style="margin:18px 0 8px">Tim</div><div style="display:flex;flex-direction:column;gap:8px">'+(j.personel.length?j.personel.map((n,i)=>'<div style="display:flex;align-items:center;gap:10px">'+avatar(n)+'<b style="font-size:14px;flex:1">'+esc(n)+'</b><span class="small muted">'+(i===0?'Koordinator / PIC':'Anggota')+'</span></div>').join(''):'<span class="small muted">Belum ada personel.</span>')+'</div>'+
+ (admin&&j.personel.length&&open(j)?'<div class="sec" style="margin:18px 0 4px">Kabari tim via WhatsApp</div>'+j.personel.map(n=>waRow(n,waJobMessage(j,n),j.id,'Penugasan '+j.id)).join(''):'')+
+ '<div class="sec" style="margin:18px 0 0">Riwayat</div><div id="dHist" class="small muted" style="padding:8px 0">Memuat riwayat…</div>',foot);
+ try{const d=await call('getJobDetail',id);if($('dHist'))$('dHist').outerHTML=(d.history||[]).length?'<div class="tl">'+d.history.map(h=>'<div class="tli"><b style="font-size:14px">'+esc(h.jenis)+'</b><div class="small muted">'+esc(h.waktu)+' · '+esc(h.email)+(h.alasan?'<br>'+esc(h.alasan):'')+'</div></div>').join('')+'</div>':'<div class="small muted" style="padding:8px 0">Belum ada riwayat.</div>'}
+ catch(e){if($('dHist'))$('dHist').textContent='Riwayat tidak dapat dimuat: '+e.message}}
+
+/* ============ STATUS ACTIONS ============ */
+async function startJob(id){const j=state.jobs.find(x=>x.id===id);
+ if(!await dialog({title:'Mulai pekerjaan?',body:'<b>'+esc(j.pekerjaan)+'</b> akan berstatus <b>Dalam proses</b>.',ok:'Mulai'}))return;
+ try{const r=await call('updateJobStatus',id,'Dalam Proses','Dimulai lewat aplikasi');toast(r.message);await refresh()}catch(e){toast(e.message,true)}}
+async function completeJob(id){const j=state.jobs.find(x=>x.id===id);
+ const note=await dialog({title:'Tandai selesai',body:'<b>'+esc(j.pekerjaan)+'</b> · '+esc(j.id)+'<br>Catatan ini masuk ke riwayat dan dikirim ke Admin.',ok:'Selesaikan',input:{label:'Catatan penyelesaian *',placeholder:'Hasil pekerjaan, pengujian, atau hal penting lainnya',required:true}});
+ if(!note)return;
+ try{const r=await call('updateJobStatus',id,'Selesai',note);toast(r.message);await refresh()}catch(e){toast(e.message,true)}}
+async function deleteJob(id){const reason=await dialog({title:'Hapus jadwal '+id+'?',body:'Jadwal dipindahkan ke sheet ARSIP_JADWAL, event Calendar dihapus, dan personel diberi tahu.',ok:'Hapus',danger:true,input:{label:'Alasan penghapusan *',required:true}});
+ if(!reason)return;try{const r=await call('deleteJob',id,reason);closeModal();toast(r.message);await refresh()}catch(e){toast(e.message,true)}}
+function briefing(date){if(!date)return;const jobs=state.jobs.filter(j=>open(j)&&covers(j,date));
+ if(!jobs.length){toast('Tidak ada pekerjaan '+dayLabel(date).toLowerCase()+'.');return}
+ const per={};jobs.forEach(j=>j.personel.forEach(n=>(per[n]=per[n]||[]).push(j)));
+ const names=Object.keys(per);
+ openModal('Briefing '+dayLabel(date).toLowerCase(),
+ '<p class="small muted" style="margin-top:0">'+fmt(date,{weekday:'long',day:'numeric',month:'long'})+' · '+jobs.length+' pekerjaan · '+names.length+' personel</p>'+
+ '<div class="sec" style="margin-bottom:4px">Kirim lewat WhatsApp (satu per satu)</div>'+names.map(n=>waRow(n,waBriefingMessage(n,per[n],date),per[n].map(j=>j.id).join(','),'Briefing '+date,per[n].length+' tugas')).join('')+
+ '<div class="alert" style="background:#f4f6f5;margin-top:14px">Tombol WA membuka WhatsApp dengan pesan yang sudah terisi. Anda tinggal menekan <b>Kirim</b>.</div>',
+ '<button class="btn ghost" onclick="closeModal()">Tutup</button><button class="btn" id="bMail" onclick="briefingEmail(\''+date+'\',this)">'+ic('send',16)+'Kirim email ke semua</button>',true)}
+async function briefingEmail(date,btn){await busy(btn,async()=>{try{const r=await call('sendBriefing',date);toast(r.message)}catch(e){toast(e.message,true)}})}
+/* ===== WhatsApp klik-kirim ===== */
+const personOf=n=>state.people.find(p=>p.nama.toLowerCase()===String(n).toLowerCase())||{};
+function waRow(name,msg,ids,subj,sub){const p=personOf(name),w=waUrl(p.wa);
+ return '<div class="waRow">'+avatar(name)+'<div style="flex:1;min-width:0"><b style="font-size:14px">'+esc(name)+'</b><div class="small muted">'+(sub?esc(sub)+' · ':'')+(w?waText(p.wa):'No. WA belum diisi')+'</div></div>'+
+ (w?'<a class="btn sm" style="background:#25a35a" href="'+esc(w+'?text='+encodeURIComponent(msg))+'" target="_blank" rel="noopener" onclick="waSent(this,\''+jsq(ids)+'\',\''+jsq(name)+'\',\''+jsq(subj)+'\')">'+ic('wa',15)+'Kirim WA</a>'
+  :'<button class="btn sm ghost" onclick="closeModal();go(\'team\')">Isi nomor</button>')+'</div>'}
+function waSent(a,ids,name,subj){a.style.background='var(--ok)';a.style.color='var(--ok-ink)';a.innerHTML=ic('check',15)+'Dibuka';call('logWhatsApp',ids,name,subj).catch(()=>{})}
+function waJobLines(j){const m=mapsUrl(j);return ['*'+j.pekerjaan+'* ('+j.id+')','Pelanggan: '+(j.pelanggan||'-'),'Tanggal: '+fmtRange(j),'Jam: '+j.jamMulai+'–'+j.jamSelesai+' WIB','Alamat: '+(j.alamat||j.lokasi||'-')].concat(m?['Maps: '+m]:[]).concat(['Tim: '+j.personel.map((n,i)=>n+(i===0?' (PIC)':'')).join(', ')]).concat(j.noWA?['Kontak klien: '+waText(j.noWA)]:[]).concat(j.keterangan?['Catatan: '+j.keterangan]:[])}
+function waJobMessage(j,name){return ['Halo '+String(name).split(' ')[0]+',','','Penugasan pekerjaan dari PT Pelita Hati SLO:',''].concat(waJobLines(j)).concat(['','Mohon dicek dan dikonfirmasi. Terima kasih.']).join('\n')}
+function waBriefingMessage(name,jobs,date){return ['Halo '+String(name).split(' ')[0]+',','','*Briefing tugas '+fmt(date,{weekday:'long',day:'numeric',month:'long'})+'*',''].concat(jobs.flatMap((j,i)=>(i?['']:[]).concat(waJobLines(j)))).concat(['','Mohon persiapkan peralatan dan hadir tepat waktu. Terima kasih.']).join('\n')}
+
+/* ===== Lonceng notifikasi ===== */
+let lastUnread=-1;
+function drawBell(){const n=(state.notifications||{}).unread||0,b=$('bellBadge');if('setAppBadge' in navigator){(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n;$('bellBtn').setAttribute('aria-label','Notifikasi'+(n?', '+n+' belum dibaca':''));document.title=(n?'('+n+') ':'')+'Jadwal Pekerjaan';
+ if(lastUnread>=0&&n>lastUnread){const fresh=(state.notifications.items||[]).filter(x=>!x.dibaca).slice(0,n-lastUnread);if(fresh[0])toast(fresh[0].judul+': '+fresh[0].isi);fresh.forEach(systemNotify)}lastUnread=n}
+async function pollNotifs(){try{state.notifications=await call('getNotifications');drawBell()}catch(e){}}
+function ago(w){const d=new Date(String(w).replace(' ','T')),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return esc(w);if(m<1)return 'baru saja';if(m<60)return m+' menit lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';const dd=Math.round(h/24);return dd===1?'kemarin':dd+' hari lalu'}
+function notifIcon(t){t=String(t).toLowerCase();if(t.includes('selesai'))return ['check','var(--ok)','var(--ok-ink)'];if(t.includes('batal')||t.includes('hapus'))return ['trash','var(--red)','var(--red-ink)'];if(t.includes('tunda')||t.includes('besok')||t.includes('briefing'))return ['bell','var(--sun)','var(--sun-ink)'];if(t.includes('mulai'))return ['play','var(--sky)','var(--sky-ink)'];return ['cal','var(--lav)','var(--lav-ink)']}
+function openNotifs(){const it=(state.notifications||{}).items||[];
+ openModal('Notifikasi',it.length?it.map(n=>{const c=notifIcon(n.judul);return '<button class="nitem'+(n.dibaca?'':' unread')+'" onclick="closeModal();'+(n.jobId&&state.jobs.some(j=>j.id===n.jobId)?'setTimeout(()=>detail(\''+jsq(n.jobId)+'\'),60)':'')+'"><span class="mini" style="background:'+c[1]+';color:'+c[2]+'">'+ic(c[0],16)+'</span><span style="flex:1;min-width:0"><b style="font-size:14px">'+esc(n.judul)+'</b><span class="small muted" style="display:block">'+esc(n.isi)+'</span><span class="small" style="color:var(--soft);font-size:12px">'+ago(n.waktu)+'</span></span>'+(n.dibaca?'':'<span class="dot" style="background:#d9734e;margin-top:6px"></span>')+'</button>'}).join('')
+  :'<div class="empty"><div class="art">'+ic('bell',26)+'</div>Belum ada notifikasi.</div>','',true);
+ if((state.notifications||{}).unread){call('markNotificationsRead').then(()=>{state.notifications.items.forEach(x=>x.dibaca=true);state.notifications.unread=0;lastUnread=0;drawBell()}).catch(()=>{})}}
+function pickDuplicate(){const list=[...state.jobs].sort((a,b)=>b.tanggalMulai.localeCompare(a.tanggalMulai)).slice(0,12);
+ openModal('Duplikat dari jadwal…',list.map(j=>'<button class="sres" onclick="closeModal();duplicateJob(\''+jsq(j.id)+'\')">'+tag(j)+'<span style="flex:1"><b>'+esc(j.pekerjaan)+'</b><br><span class="small muted">'+esc(j.pelanggan||'-')+' · '+esc(fmtRange(j))+'</span></span></button>').join(''),'',true)}
+function duplicateJob(id){const j=state.jobs.find(x=>x.id===id);if(!j)return;const c=Object.assign({},j,{id:'',status:'Terjadwal',tanggalMulai:'',tanggalSelesai:'',personel:[...j.personel]});openJobForm(c,'Duplikat '+id)}
+
+/* ============ JOB FORM ============ */
+function openJobForm(pre,title){if(!isAdmin())return;state.editing=null;const j=Object.assign({status:'Terjadwal',jamMulai:'08:00',jamSelesai:'17:00',personel:[]},pre||{});state.selectedPeople=(j.personel||[]).slice(0,5);renderForm(j,title||'Jadwal baru')}
+function editJob(id){const j=state.jobs.find(x=>x.id===id);if(!j)return;state.editing=j;state.selectedPeople=j.personel.slice(0,5);renderForm(j,'Edit '+id)}
+function renderForm(j,title){
+ const addr=j.alamat||j.lokasi||'',types=[...new Set(state.jobs.map(x=>x.pekerjaan).filter(Boolean))];
+ openModal(title,'<form id="jobform" onsubmit="event.preventDefault();submitJob()" oninput="formChanged()"><div class="fgrid">'+
+ '<div class="sec">Pekerjaan</div>'+
+ '<div class="f"><label for="fPek">Jenis pekerjaan *</label><input id="fPek" name="pekerjaan" required list="typeList" value="'+esc(j.pekerjaan||'')+'" placeholder="Contoh: SLO Tegangan Menengah"><datalist id="typeList">'+types.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></div>'+
+ '<div class="f"><label for="fPel">Pelanggan</label><input id="fPel" name="pelanggan" list="custList" value="'+esc(j.pelanggan||'')+'" placeholder="Pilih atau ketik" oninput="fillCustomer(this.value)"><datalist id="custList">'+state.customers.map(c=>'<option value="'+esc(c.nama)+'">').join('')+'</datalist></div>'+
+ '<div class="sec">Waktu</div>'+
+ '<div class="f"><label for="fTm">Tanggal mulai *</label><input id="fTm" type="date" name="tanggalMulai" required value="'+esc(j.tanggalMulai||'')+'" onchange="if(!$(\'fTs\').value||$(\'fTs\').value<this.value)$(\'fTs\').value=this.value"></div>'+
+ '<div class="f"><label for="fTs">Tanggal selesai *</label><input id="fTs" type="date" name="tanggalSelesai" required value="'+esc(j.tanggalSelesai||'')+'"></div>'+
+ '<div class="f"><label for="fJm">Jam mulai *</label><input id="fJm" type="time" name="jamMulai" required value="'+esc(j.jamMulai||'08:00')+'"></div>'+
+ '<div class="f"><label for="fJs">Jam selesai *</label><input id="fJs" type="time" name="jamSelesai" required value="'+esc(j.jamSelesai||'17:00')+'"></div>'+
+ '<div class="f full" id="timeWarn"></div>'+
+ '<div class="sec">Tim (maks. 5, yang pertama jadi PIC)</div><div class="f full"><div class="picker" id="picker"></div><div id="clashBox"></div></div>'+
+ '<div class="sec">Lokasi & kontak</div>'+
+ '<div class="f full"><label for="fAl">Alamat</label><input id="fAl" name="alamat" value="'+esc(addr)+'" placeholder="Alamat lengkap lokasi pekerjaan" onchange="updateMap()"></div>'+
+ '<div class="f"><label for="fMp">Link Google Maps</label><input id="fMp" name="linkMaps" value="'+esc(j.linkMaps||'')+'" placeholder="Tempel link (opsional)" onchange="updateMap()"></div>'+
+ '<div class="f"><label for="fWa">WhatsApp klien</label><input id="fWa" name="noWA" inputmode="tel" value="'+esc(j.noWA||'')+'" placeholder="08xxxxxxxxxx"></div>'+
+ '<div class="f full"><div class="map" id="map">'+(addr?mapFrame(addr):'')+'</div></div>'+
+ '<div class="sec">Lainnya</div>'+
+ '<div class="f"><label for="fSt">Status</label><select id="fSt" name="status" onchange="toggleReason()">'+['Terjadwal','Dalam Proses','Ditunda','Selesai','Batal'].map(x=>'<option'+((j.status||'Terjadwal')===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+ '<div class="f"><label for="fKet">Keterangan</label><input id="fKet" name="keterangan" value="'+esc(j.keterangan||'')+'" placeholder="Catatan untuk tim"></div>'+
+ '<div class="f full"><label for="fAls" id="lblAls">Alasan perubahan</label><textarea id="fAls" name="alasan" placeholder="Opsional, masuk ke riwayat"></textarea></div>'+
+ '</div></form>',
+ '<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" id="saveBtn" onclick="submitJob()">'+ic('check',16)+'Simpan jadwal</button>');
+ if(!addr)$('map').style.display='none';
+ drawPicker();formChanged();toggleReason()}
+const mapFrame=q=>'<iframe title="Peta lokasi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q='+encodeURIComponent(q)+'&output=embed"></iframe>';
+function updateMap(){const q=($('fMp').value.trim()&&!/^https?:/i.test($('fMp').value.trim())?$('fMp').value:'')||$('fAl').value.trim();$('map').style.display=q?'':'none';if(q)$('map').innerHTML=mapFrame(q)}
+function fillCustomer(n){const c=state.customers.find(x=>x.nama.toLowerCase()===String(n).trim().toLowerCase());if(!c)return;if(!$('fWa').value)$('fWa').value=c.wa||'';if(!$('fAl').value&&c.alamat){$('fAl').value=c.alamat;updateMap()}}
+function formDraft(){const f=$('jobform');if(!f)return null;const d=Object.fromEntries(new FormData(f).entries());d.personel=state.selectedPeople.slice();d.id=state.editing?state.editing.id:'';return d}
+function busyMap(d){const map={};if(!d||!d.tanggalMulai)return map;const p={tanggalMulai:d.tanggalMulai,tanggalSelesai:d.tanggalSelesai||d.tanggalMulai,jamMulai:d.jamMulai||'00:00',jamSelesai:d.jamSelesai||'23:59'};
+ state.jobs.forEach(j=>{if(j.id===d.id||!open(j))return;if(!(p.tanggalMulai<=j.tanggalSelesai&&j.tanggalMulai<=p.tanggalSelesai&&p.jamMulai<j.jamSelesai&&j.jamMulai<p.jamSelesai))return;j.personel.forEach(n=>{(map[n.toLowerCase()]=map[n.toLowerCase()]||[]).push(j)})});return map}
+function drawPicker(){const d=formDraft(),bm=busyMap(d);
+ $('picker').innerHTML=state.people.map(p=>{const i=state.selectedPeople.indexOf(p.nama),on=i>=0,b=bm[p.nama.toLowerCase()];
+  return '<button type="button" class="pick'+(on?' on':'')+'" onclick="togglePerson(\''+jsq(p.nama)+'\')" aria-pressed="'+on+'">'+avatar(p.nama)+'<span class="nm">'+esc(p.nama)+'<small style="color:'+(b?'#a3380b':on?'var(--pri)':'var(--soft)')+'">'+(b?'Bertugas di '+esc(b.map(x=>x.id).join(', ')):on?(i===0?'PIC':'Anggota '+(i+1)):'Tersedia')+'</small></span>'+(on?'<span class="pill" style="background:var(--pri);color:#fff;padding:3px 8px">'+(i+1)+'</span>':'')+'</button>'}).join('')||'<span class="small muted">Belum ada data personel.</span>';
+ const clash=state.selectedPeople.filter(n=>bm[n.toLowerCase()]);
+ $('clashBox').innerHTML=clash.length?'<div class="alert" style="background:var(--red);color:var(--red-ink);margin-top:10px">'+ic('warn',16)+' <b>Bentrok jadwal:</b> '+clash.map(n=>esc(n)+' sudah di '+bm[n.toLowerCase()].map(j=>esc(j.id+' ('+j.pekerjaan+')')).join(', ')).join('; ')+'</div>':''}
+function togglePerson(n){const s=state.selectedPeople,i=s.indexOf(n);if(i>=0)s.splice(i,1);else{if(s.length>=5){toast('Maksimal 5 personel.',true);return}s.push(n)}drawPicker()}
+function formChanged(){const d=formDraft();if(!d)return;let w=[];
+ if(d.tanggalMulai&&d.tanggalSelesai&&d.tanggalSelesai<d.tanggalMulai)w.push('Tanggal selesai lebih awal dari tanggal mulai.');
+ if(d.jamMulai&&d.jamSelesai&&d.jamSelesai<=d.jamMulai)w.push('Jam selesai harus setelah jam mulai.');
+ if(oddHour(d.jamMulai)||oddHour(d.jamSelesai))w.push('Jam '+d.jamMulai+'–'+d.jamSelesai+' di luar jam kerja biasa. Pastikan tidak salah ketik.');
+ $('timeWarn').innerHTML=w.length?'<div class="alert" style="background:#fcf6e6;color:var(--sun-ink)">'+w.map(esc).join('<br>')+'</div>':'';$('timeWarn').style.display=w.length?'':'none';
+ drawPicker()}
+function toggleReason(){const st=$('fSt').value,need=st==='Selesai'&&(!state.editing||state.editing.status!=='Selesai');$('fAls').required=need;$('lblAls').textContent=need?'Catatan penyelesaian *':'Alasan perubahan';$('fAls').placeholder=need?'Hasil pekerjaan, pengujian, atau hal penting lainnya':'Opsional, masuk ke riwayat'}
+async function submitJob(force){const f=$('jobform');if(!f.reportValidity())return;const d=formDraft();
+ if(d.tanggalSelesai<d.tanggalMulai){toast('Tanggal selesai lebih awal dari tanggal mulai.',true);return}
+ if(force)d.abaikanBentrok=true;
+ await busy($('saveBtn'),async()=>{try{
+  if(d.pelanggan&&!force)await call('saveCustomer',{nama:d.pelanggan,wa:d.noWA,alamat:d.alamat});
+  const r=await call('saveJob',d);
+  if(r&&r.needsConfirm){const ok=await dialog({title:'Ada bentrok jadwal',body:esc(r.message)+'<br><br>'+r.conflicts.map(c=>'• <b>'+esc(c.nama)+'</b> di '+esc(c.id)+' ('+esc(c.pekerjaan)+'), '+esc(fmt(c.tanggalMulai))+' '+esc(c.jamMulai)+'–'+esc(c.jamSelesai)).join('<br>'),ok:'Tetap simpan',cancel:'Ubah dulu'});if(ok)setTimeout(()=>submitJob(true));return}
+  closeModal();toast(r.message+' ('+r.id+')');await refresh()}catch(e){toast(e.message,true)}})}
+
+/* ============ TEAM ============ */
+function teamPage(){const ws=mondayOf(state.today),admin=isAdmin();
+ $('content').innerHTML='<section class="hello"><div style="flex:1"><h1>Tim</h1><p>Ketersediaan '+fmt(ws)+' – '+fmt(addDays(ws,6))+'. Kotak = satu hari.</p></div>'+(admin?'<button class="btn" onclick="personForm()">'+ic('plus')+'Tambah personel</button>':'')+'</section><div class="people">'+
+ state.people.map(p=>{const pj=state.jobs.filter(j=>active(j)&&j.personel.some(n=>n.toLowerCase()===p.nama.toLowerCase()));const wk=pj.filter(j=>j.tanggalMulai<=addDays(ws,6)&&j.tanggalSelesai>=ws);
+  const nx=pj.filter(j=>open(j)&&j.tanggalSelesai>=state.today).sort((a,b)=>a.tanggalMulai.localeCompare(b.tanggalMulai))[0];
+  const now=pj.some(j=>open(j)&&covers(j,state.today));
+  let strip='<div class="strip">';for(let i=0;i<7;i++){const d=addDays(ws,i),h=pj.filter(j=>covers(j,d));const c=h.some(j=>j.terlambat)?'var(--warn-dot)':h.length&&h.every(j=>j.status==='Selesai')?'var(--ok-dot)':h.length?'#8f84d8':'#eef1f0';strip+='<i title="'+fmt(d)+(h.length?': '+esc(h.map(j=>j.id).join(', ')):'')+'" style="background:'+c+(d===state.today?';box-shadow:inset 0 0 0 2px var(--ink)':'')+'"></i>'}strip+='</div>';
+  const w=waUrl(p.wa);
+  return '<article class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:12px">'+avatar(p.nama,'lg','box-shadow:0 0 0 3px '+(now?'#8f84d8':'var(--ok-dot)'))+'<div style="flex:1;min-width:0"><b>'+esc(p.nama)+'</b><div class="small muted">'+wk.length+' tugas minggu ini</div></div>'+(w?'<a class="mini" style="background:var(--ok);color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(p.nama)+'">'+ic('wa',16)+'</a>':'')+'</div>'+
+  '<div class="small" style="font-weight:600;border-radius:12px;padding:9px 11px;background:'+(nx?'var(--lav)':'var(--ok)')+';color:'+(nx?'var(--lav-ink)':'var(--ok-ink)')+'">'+(nx?(covers(nx,state.today)?'Sekarang':dayLabel(nx.tanggalMulai))+' → '+esc(nx.alamat||nx.pekerjaan):'Tersedia · bisa ditugaskan')+'</div>'+strip+
+  (admin?'<div style="display:flex;gap:6px"><button class="btn sm ghost" onclick="personForm(\''+jsq(p.nama)+'\')">'+ic('edit',15)+'Edit</button><button class="btn sm ghost" style="color:#963a2f" onclick="removePerson(\''+jsq(p.nama)+'\')">'+ic('trash',15)+'Hapus</button></div>':'')+'</article>'}).join('')+'</div>'+
+ '<div class="small muted" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px"><span style="display:inline-flex;gap:6px;align-items:center"><span class="dot" style="background:#8f84d8"></span>Bertugas</span><span style="display:inline-flex;gap:6px;align-items:center"><span class="dot" style="background:var(--ok-dot)"></span>Selesai</span><span style="display:inline-flex;gap:6px;align-items:center"><span class="dot" style="background:var(--warn-dot)"></span>Perlu update</span></div>'}
+function personForm(name){const p=state.people.find(x=>x.nama===name)||{};state.editingPerson=name||'';
+ openModal(name?'Edit personel':'Tambah personel','<form id="pform" onsubmit="event.preventDefault();savePerson()"><div class="fgrid"><div class="f full"><label for="pN">Nama *</label><input id="pN" name="nama" required value="'+esc(p.nama||'')+'"></div><div class="f"><label for="pW">WhatsApp</label><input id="pW" name="wa" inputmode="tel" value="'+esc(p.wa||'')+'" placeholder="08xxxxxxxxxx"></div><div class="f"><label for="pE">Email Google</label><input id="pE" name="email" type="email" value="'+esc(p.email||'')+'" placeholder="nama@gmail.com"></div></div>'+(name?'<p class="small muted">Mengganti nama juga memperbarui nama di semua jadwal.</p>':'<p class="small muted">Akun login Personel dibuat otomatis bila email diisi.</p>')+'</form>',
+ '<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" id="pSave" onclick="savePerson()">Simpan</button>',true)}
+async function savePerson(){const f=$('pform');if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f).entries());d.originalNama=state.editingPerson;
+ await busy($('pSave'),async()=>{try{await call('savePersonnel',d);closeModal();toast('Data personel tersimpan.');await refresh()}catch(e){toast(e.message,true)}})}
+async function removePerson(n){if(!await dialog({title:'Hapus '+n+'?',body:'Data personel dihapus dan akunnya dinonaktifkan. Jadwal lama tidak berubah.',ok:'Hapus',danger:true}))return;
+ try{await call('deletePersonnel',n);toast('Personel dihapus.');await refresh()}catch(e){toast(e.message,true)}}
+
+/* ============ CUSTOMERS ============ */
+function customersPage(){if(!isAdmin())return go('home');
+ $('content').innerHTML='<section class="hello"><div style="flex:1"><h1>Pelanggan</h1><p>'+state.customers.length+' pelanggan tersimpan.</p></div><button class="btn" onclick="custForm()">'+ic('plus')+'Tambah pelanggan</button></section>'+
+ '<div class="toolbar"><label class="search">'+ic('search')+'<input type="search" placeholder="Cari pelanggan…" aria-label="Cari pelanggan" oninput="drawCust(this.value)"></label></div><div id="custRows"></div>';drawCust('')}
+function drawCust(q){q=String(q).toLowerCase();const list=state.customers.filter(c=>[c.nama,c.alamat,c.id].join(' ').toLowerCase().includes(q));
+ $('custRows').innerHTML=list.length?list.map(c=>{const n=state.jobs.filter(j=>String(j.pelanggan).toLowerCase()===c.nama.toLowerCase()),w=waUrl(c.wa);
+  return '<div class="lrow">'+avatar(c.nama,'lg')+'<div class="info"><b>'+esc(c.nama)+'</b><span class="small muted">'+esc(c.id)+' · '+esc(c.alamat||'Alamat belum ada')+' · '+waText(c.wa)+'</span></div><span class="pill" style="background:#f1f3f2;color:var(--muted)">'+n.length+' pekerjaan</span><div class="acts">'+(w?'<a class="mini" style="background:var(--ok);color:var(--ok-ink)" href="'+esc(w)+'" target="_blank" rel="noopener" aria-label="WhatsApp">'+ic('wa',16)+'</a>':'')+'<button class="btn sm ghost" onclick="openJobForm({pelanggan:\''+jsq(c.nama)+'\',noWA:\''+jsq(c.wa||'')+'\',alamat:\''+jsq(c.alamat||'')+'\'})">'+ic('plus',15)+'Jadwal</button><button class="btn sm ghost" aria-label="Edit" onclick="custForm(\''+jsq(c.id)+'\')">'+ic('edit',15)+'</button><button class="btn sm ghost" aria-label="Hapus" style="color:#963a2f" onclick="removeCust(\''+jsq(c.id)+'\')">'+ic('trash',15)+'</button></div></div>'}).join(''):'<div class="card empty"><div class="art">'+ic('bld',26)+'</div>Belum ada pelanggan.</div>'}
+function custForm(id){const c=state.customers.find(x=>x.id===id)||{};
+ openModal(id?'Edit pelanggan':'Tambah pelanggan','<form id="cform" onsubmit="event.preventDefault();saveCust()"><input type="hidden" name="id" value="'+esc(c.id||'')+'"><div class="fgrid"><div class="f full"><label for="cN">Nama *</label><input id="cN" name="nama" required value="'+esc(c.nama||'')+'"></div><div class="f full"><label for="cW">WhatsApp</label><input id="cW" name="wa" inputmode="tel" value="'+esc(c.wa||'')+'"></div><div class="f full"><label for="cA">Alamat</label><input id="cA" name="alamat" value="'+esc(c.alamat||'')+'"></div></div></form>',
+ '<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" id="cSave" onclick="saveCust()">Simpan</button>',true)}
+async function saveCust(){const f=$('cform');if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f).entries());
+ await busy($('cSave'),async()=>{try{await call('saveCustomer',d);closeModal();toast('Pelanggan tersimpan.');await refresh()}catch(e){toast(e.message,true)}})}
+async function removeCust(id){if(!await dialog({title:'Hapus pelanggan?',body:'Jadwal yang sudah ada tidak ikut terhapus.',ok:'Hapus',danger:true}))return;try{await call('deleteCustomer',id);toast('Pelanggan dihapus.');await refresh()}catch(e){toast(e.message,true)}}
+
+/* ============ HISTORY ============ */
+async function historyPage(){if(!isAdmin())return go('home');
+ $('content').innerHTML='<section class="hello"><div><h1>Riwayat</h1><p>Semua perubahan jadwal, terbaru di atas.</p></div></section><section class="card" id="histBox"><div class="skel" style="height:200px"></div></section>';
+ try{const h=await call('getHistoryFeed',200);if(state.page!=='history')return;
+  $('histBox').innerHTML=h.length?'<div class="tl">'+h.map(x=>'<div class="tli"><b style="font-size:14px">'+esc(x.id)+' · '+esc(x.jenis)+'</b><div class="small muted">'+esc(x.pekerjaan||'')+(x.pekerjaan?' · ':'')+esc(x.waktu)+' · '+esc(x.email)+(x.alasan?'<br>'+esc(x.alasan):'')+'</div></div>').join('')+'</div>':'<div class="empty">Belum ada riwayat.</div>'}
+ catch(e){$('histBox').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+
+/* ============ SETTINGS ============ */
+async function settingsPage(){if(!isAdmin())return go('home');
+ $('content').innerHTML='<section class="hello"><div><h1>Pengaturan</h1><p>Akun, otomatisasi, dan briefing.</p></div></section>'+
+ '<div class="row" style="margin-bottom:20px"><section class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Pengingat H-1</h2><p class="small muted" style="margin:0">Setiap pagi sekitar pukul 08.00 WIB, personel menerima email untuk tugas besok.</p><button class="btn ghost" style="align-self:flex-start" onclick="installReminder(this)">'+ic('bell',16)+'Aktifkan pengingat harian</button></section>'+
+ '<section class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Notifikasi Google Calendar</h2><p class="small muted" style="margin:0">Personel diundang sebagai tamu di event jadwalnya. Aplikasi Google Calendar di HP mereka akan memberi notifikasi sesuai pengaturan notifikasi masing-masing.</p><label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px"><input type="checkbox" id="invT" '+(state.calendarInvites!==false?'checked':'')+' onchange="toggleInvites(this)" style="width:20px;height:20px;accent-color:var(--pri)">Undang personel ke event Calendar</label><button class="btn ghost" style="align-self:flex-start" onclick="resyncCal(this)">'+ic('cal',16)+'Sinkronkan jadwal mendatang</button></section>'+
+ '<section class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><h2 class="h2">Kirim briefing</h2><p class="small muted" style="margin:0">Lewat email ke semua personel sekaligus, atau lewat WhatsApp satu per satu.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="bDate" aria-label="Tanggal briefing" value="'+addDays(state.today,1)+'" style="height:44px;border-radius:13px;border:1px solid var(--line);padding:0 12px"><button class="btn" onclick="briefing($(\'bDate\').value)">'+ic('send',16)+'Kirim</button></div></section></div>'+
+ '<section class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><h2 class="h2" style="flex:1">Akun pengguna</h2><button class="btn sm" onclick="accountForm()">'+ic('plus',15)+'Tambah akun</button></div><div id="accBox" class="scroll-x"><div class="skel" style="height:140px"></div></div></section>';
+ try{state.accounts=await call('getAccountAdminData');drawAccounts()}catch(e){$('accBox').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+function drawAccounts(){$('accBox').innerHTML='<table class="t" style="min-width:560px"><thead><tr><th style="width:38%">Email Google</th><th style="width:26%">Nama</th><th style="width:14%">Role</th><th style="width:14%">Status</th><th style="width:8%"><span style="position:absolute;left:-9999px">Aksi</span></th></tr></thead><tbody>'+state.accounts.map((a,i)=>'<tr><td>'+esc(a.email)+'</td><td>'+esc(a.nama)+'</td><td><span class="pill" style="background:'+(a.role==='Admin'?'var(--lav)':'#f1f3f2')+';color:'+(a.role==='Admin'?'var(--lav-ink)':'var(--muted)')+'">'+esc(a.role)+'</span></td><td><span class="pill" style="background:'+(a.status==='Aktif'?'var(--ok)':'var(--red)')+';color:'+(a.status==='Aktif'?'var(--ok-ink)':'var(--red-ink)')+'">'+esc(a.status)+'</span></td><td><button class="btn sm ghost" aria-label="Edit akun" onclick="accountForm('+i+')">'+ic('edit',15)+'</button></td></tr>').join('')+'</tbody></table>'}
+function accountForm(i){const a=Number.isInteger(i)?state.accounts[i]:null,v=a||{};
+ openModal(a?'Edit akun':'Tambah akun','<form id="aform" onsubmit="event.preventDefault();saveAcc()"><div class="fgrid"><div class="f full"><label for="aE">Email Google *</label><input id="aE" name="email" type="email" required value="'+esc(v.email||'')+'" '+(a?'readonly':'')+'></div><div class="f full"><label for="aN">Nama *</label><input id="aN" name="nama" required value="'+esc(v.nama||'')+'"></div><div class="f"><label for="aR">Role</label><select id="aR" name="role"><option'+(v.role!=='Admin'?' selected':'')+'>Personel</option><option'+(v.role==='Admin'?' selected':'')+'>Admin</option></select></div><div class="f"><label for="aS">Status</label><select id="aS" name="status"><option'+(v.status!=='Nonaktif'?' selected':'')+'>Aktif</option><option'+(v.status==='Nonaktif'?' selected':'')+'>Nonaktif</option></select></div></div><p class="small muted">Email harus sama dengan akun Google yang dipakai membuka aplikasi.</p></form>',
+ '<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" id="aSave" onclick="saveAcc()">Simpan</button>',true)}
+async function saveAcc(){const f=$('aform');if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f).entries());
+ if(d.email.trim().toLowerCase()===state.user.email.toLowerCase()&&(d.status!=='Aktif'||d.role!=='Admin')){toast('Akun Admin yang sedang dipakai tidak boleh dinonaktifkan atau diturunkan.',true);return}
+ await busy($('aSave'),async()=>{try{await call('saveAccount',d);closeModal();toast('Akun tersimpan.');state.accounts=await call('getAccountAdminData');drawAccounts()}catch(e){toast(e.message,true)}})}
+async function toggleInvites(el){try{await call('setCalendarInvites',el.checked);state.calendarInvites=el.checked;toast(el.checked?'Personel akan diundang ke event Calendar. Tekan Sinkronkan untuk jadwal yang sudah ada.':'Undangan Calendar dimatikan.')}catch(e){el.checked=!el.checked;toast(e.message,true)}}
+async function resyncCal(btn){await busy(btn,async()=>{try{toast((await call('resyncCalendar')).message)}catch(e){toast(e.message,true)}})}
+async function installReminder(btn){await busy(btn,async()=>{try{toast(await call('installDailyReminderTrigger'))}catch(e){toast(e.message,true)}})}
+
+/* ============ SEARCH ============ */
+function openSearch(){openModal('Cari','<label class="search" style="margin-bottom:10px">'+ic('search')+'<input id="sq" type="search" placeholder="Jadwal, pelanggan, personel, menu…" aria-label="Cari" oninput="drawSearch(this.value)" onkeydown="if(event.key===\'Enter\'){const b=document.querySelector(\'#sres .sres\');if(b)b.click()}"></label><div id="sres"></div>','',true);drawSearch('');setTimeout(()=>$('sq').focus(),60)}
+function drawSearch(q){q=q.trim().toLowerCase();const out=[];
+ pages().filter(p=>!q||p.l.toLowerCase().includes(q)).forEach(p=>out.push('<button class="sres" onclick="closeModal();go(\''+p.id+'\')"><span class="mini" style="background:var(--pri-soft);color:var(--pri)">'+ic(p.i)+'</span><b>'+p.l+'</b></button>'));
+ if(isAdmin()&&(!q||'jadwal baru tambah'.includes(q)))out.unshift('<button class="sres" onclick="closeModal();openJobForm()"><span class="mini" style="background:var(--pri);color:#fff">'+ic('plus')+'</span><b>Jadwal baru</b></button>');
+ if(q){state.jobs.filter(j=>[j.id,j.pekerjaan,j.pelanggan,j.alamat,...j.personel].join(' ').toLowerCase().includes(q)).slice(0,8).forEach(j=>out.push('<button class="sres" onclick="closeModal();setTimeout(()=>detail(\''+jsq(j.id)+'\'),50)">'+tag(j)+'<span style="flex:1"><b>'+esc(j.pekerjaan)+'</b><br><span class="small muted">'+esc(j.id)+' · '+esc(j.pelanggan||'')+' · '+esc(fmtRange(j))+'</span></span>'+pill(j)+'</button>'));
+  state.people.filter(p=>p.nama.toLowerCase().includes(q)).slice(0,4).forEach(p=>out.push('<button class="sres" onclick="closeModal();go(\'team\')">'+avatar(p.nama)+'<b>'+esc(p.nama)+'</b></button>'))}
+ $('sres').innerHTML=out.length?out.join(''):'<div class="empty">Tidak ditemukan.</div>'}
+
+init();
+</script>
+</body>
+</html>
