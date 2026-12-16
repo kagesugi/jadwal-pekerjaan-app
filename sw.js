@@ -1,6 +1,6 @@
 /* Jadwal Tim PHSLO service worker: menyimpan tampilan aplikasi agar cepat dibuka.
    Data jadwal TIDAK disimpan di sini; selalu diambil dari server (Apps Script). */
-const VERSION = '639f11d3ff';
+const VERSION = '9b6e91731b';
 const CACHE = 'jp-shell-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/badge-72.png'];
 
