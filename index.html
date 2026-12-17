@@ -186,6 +186,13 @@ body.auth .top .nav,body.auth .topright,body.auth .mnav{display:none!important}
 .mnav{display:none}
 .only-m{display:none!important}
 .slide.off .lbl{color:var(--muted)}
+/* Beranda personel: satu kolom di HP, dua kolom di layar lebar */
+.mt{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.mt-top,.mt-main,.mt-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mt-wide{display:none}
+@media(min-width:980px){.mt{max-width:none;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:20px 28px;align-items:start}
+ .mt-top{grid-column:1/-1}.mt-top .wstrip{max-width:none}.mt-wide{display:block}
+ .mt-side>.h2:first-child{margin-top:0!important}}
 @media(max-width:760px){
  .wrap{padding:16px 16px 110px}
  .nav,.top .hide-m{display:none}
@@ -528,14 +535,15 @@ function myTasks(){
  let strip='<div class="wstrip">';for(let i=0;i<7;i++){const d=addDays(ws,i),has=my.filter(j=>covers(j,d));const c=has.some(j=>j.terlambat)?'var(--warn-dot)':has.some(j=>j.status==='Selesai')&&has.every(j=>j.status==='Selesai')?'var(--ok-dot)':has.length?'#8f84d8':'transparent';
   strip+='<div class="wd'+(d===t?' on':'')+'"><span>'+DOW[toDate(d).getDay()]+'</span><b>'+toDate(d).getDate()+'</b><i style="background:'+(d===t&&has.length?'#fff':c)+'"></i></div>'}
  strip+='</div>';
- $('content').innerHTML='<div style="max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px">'+
- '<section class="hello" style="margin:0"><div><div class="small muted" style="font-weight:600">'+fmt(t,{weekday:'long',day:'numeric',month:'short'})+'</div><h1>Halo, '+esc(state.user.nama.split(' ')[0])+'</h1><p>'+sum+'</p></div></section>'+strip+
+ $('content').innerHTML='<div class="mt"><div class="mt-top">'+
+ '<section class="hello" style="margin:0"><div><div class="small muted" style="font-weight:600">'+fmt(t,{weekday:'long',day:'numeric',month:'short'})+'</div><h1>Halo, '+esc(state.user.nama.split(' ')[0])+'</h1><p>'+sum+'</p></div></section>'+strip+'</div><div class="mt-main">'+
  (next?heroCard(next):'<div class="card empty"><div class="art">'+ic('sun',28)+'</div>Tidak ada tugas. Nikmati harinya.</div>')+
  (state.calendarInvites!==false&&!localStorage.getItem('phTipCal')?'<div class="check" id="calTip" style="background:var(--lav);color:var(--lav-ink)"><span class="mini" style="background:#fff">'+ic('bell',16)+'</span><div class="info"><b>Dapat notifikasi di HP</b><span class="small">Jadwal Anda otomatis masuk Google Calendar ('+esc(state.user.email)+'). Pasang aplikasi Google Calendar dan aktifkan notifikasinya.</span></div><button class="btn sm ghost" onclick="localStorage.setItem(\'phTipCal\',1);$(\'calTip\').remove()">Oke</button></div>':'')+
+ '</div><div class="mt-side">'+(late.length||later.length||done.length?'':'<div class="card empty mt-wide"><div class="art">'+ic('cal',24)+'</div>Belum ada tugas lain.</div>')+
  (late.length?'<h2 class="h2" style="margin-top:4px">Perlu diperbarui</h2>'+late.map(j=>'<div class="check" style="background:#fff;box-shadow:var(--shadow)"><span class="dot" style="background:var(--warn-dot);margin-left:4px;box-shadow:0 0 0 5px var(--warn)"></span><div class="info" onclick="detail(\''+jsq(j.id)+'\')" style="cursor:pointer"><b>'+esc(j.pekerjaan)+'</b><span class="small muted">'+esc(dayLabel(j.tanggalSelesai))+' · belum selesai</span></div><button class="btn sm dark" onclick="completeJob(\''+jsq(j.id)+'\')">Selesai</button></div>').join(''):'')+
  (later.length?'<h2 class="h2" style="margin-top:4px">Berikutnya</h2>'+later.map(listRow).join(''):'')+
  (done.length?'<h2 class="h2" style="margin-top:4px">Baru selesai</h2>'+done.map(j=>'<div class="small muted" style="display:flex;gap:10px;align-items:center;padding:0 6px"><span style="color:var(--ok-dot)">'+ic('check')+'</span><span style="flex:1"><b style="color:var(--ink)">'+esc(j.pekerjaan)+'</b> · '+esc(j.alamat||j.pelanggan||'')+'</span>'+fmt(j.tanggalMulai)+'</div>').join(''):'')+
- '</div>';
+ '</div></div>';
  const sl=document.querySelector('.slide:not(.off)');if(sl)bindSlide(sl)}
 function heroCard(j){const t=state.today,canStart=j.status==='Terjadwal'&&j.tanggalMulai<=t,rest=j.personel.filter(n=>n.toLowerCase()!==myName()),pic=(j.personel[0]||'').toLowerCase()===myName();
  const w=waUrl(j.noWA),m=mapsUrl(j);
